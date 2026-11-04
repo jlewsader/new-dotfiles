@@ -23,22 +23,13 @@
     "scroll-speed": 1
 },
 
-// "hyprland/window": {
-//     "format": "{class}",
-//     "separate-outputs": true,
-//     "rewrite": {
-//         "firefox": "Firefox ",
-//         "kitty": "Terminal  ",
-//         "yazi": "Files ",
-//         "org.gnome.Nautilus": "Files ",
-//         "spotify": "Spotify  ",
-//         "^$": "Arch Linux "
-//     }
-// },
 "hyprland/window": {
     "format": "{class} — {title}",
     "max-length": 30,
-    "separate-outputs": true
+    "separate-outputs": true,
+    "rewrite": {
+      " — ": "Arch Linux "
+    }
 },
 
   "battery": {
