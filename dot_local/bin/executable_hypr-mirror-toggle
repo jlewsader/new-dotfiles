@@ -9,11 +9,13 @@ if ! echo "$all_monitors" | jq -e '.[] | select(.name == "HDMI-A-1")' >/dev/null
   exit 0
 fi
 
-# If HDMI-A-1 is in 'all' but missing from active 'monitors', it is currently mirroring (or disabled)
 if ! echo "$active_monitors" | jq -e '.[] | select(.name == "HDMI-A-1")' >/dev/null; then
   hyprctl eval 'hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto", scale = "auto", mirror = "none" })' >/dev/null
-  notify-send "Display" "HDMI-A-1 set to extended"
+  makoctl mode -r do-not-disturb >/dev/null 2>&1 || true
+  notify-send "Display" "Extended mode — Do Not Disturb off"
 else
   hyprctl eval 'hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto", scale = "auto", mirror = "eDP-1" })' >/dev/null
-  notify-send "Display" "HDMI-A-1 mirroring eDP-1"
+  hyprctl dispatch workspace 9 >/dev/null 2>&1 || true
+  makoctl mode -a do-not-disturb >/dev/null 2>&1 || true
+  notify-send -u low "Presentation Mode" "Mirroring eDP-1 • DND enabled"
 fi
