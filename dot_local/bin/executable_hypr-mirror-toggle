@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if hyprctl monitors -j | jq -e '.[] | select(.name == "HDMI-A-1") | .mirror' | grep -qv "none"; then
-  hyprctl keyword monitor "HDMI-A-1,preferred,auto,auto"
+all_monitors=$(hyprctl monitors all -j)
+active_monitors=$(hyprctl monitors -j)
+
+if ! echo "$all_monitors" | jq -e '.[] | select(.name == "HDMI-A-1")' >/dev/null; then
+  notify-send "Display" "HDMI-A-1 is not connected"
+  exit 0
+fi
+
+# If HDMI-A-1 is in 'all' but missing from active 'monitors', it is currently mirroring (or disabled)
+if ! echo "$active_monitors" | jq -e '.[] | select(.name == "HDMI-A-1")' >/dev/null; then
+  hyprctl eval 'hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto", scale = "auto", mirror = "none" })' >/dev/null
   notify-send "Display" "HDMI-A-1 set to extended"
 else
-  hyprctl keyword monitor "HDMI-A-1,preferred,auto,auto,mirror,eDP-1"
+  hyprctl eval 'hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto", scale = "auto", mirror = "eDP-1" })' >/dev/null
   notify-send "Display" "HDMI-A-1 mirroring eDP-1"
 fi
