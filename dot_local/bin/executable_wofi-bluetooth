@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+STYLE="$HOME/.config/wofi/spotlight.css"
+
+power_state=$(bluetoothctl show | awk '/Powered:/ {print $2}')
+
+if [ "$power_state" != "yes" ]; then
+  choice=$(printf "󰂯  Turn Bluetooth On\n" |
+    wofi --dmenu -i -p "Bluetooth (Off)" -W 380 -H 180 --location top -y 14 -s "$STYLE" || true)
+  if [[ "${choice:-}" == *"Turn Bluetooth On"* ]]; then
+    bluetoothctl power on >/dev/null
+    notify-send "Bluetooth" "Powered on"
+  fi
+  exit 0
+fi
+
+# Build list of paired devices with connection indicator
+devices=$(bluetoothctl devices Paired | while read -r _ mac name; do
+  [ -z "$mac" ] && continue
+  connected=$(bluetoothctl info "$mac" | awk '/Connected:/ {print $2}')
+  if [ "$connected" = "yes" ]; then
+    printf "● %s  [%s]\n" "$name" "$mac"
+  else
+    printf "  %s  [%s]\n" "$name" "$mac"
+  fi
+done)
+
+menu=$(printf "󰂲  Turn Bluetooth Off\n󰑐  Scan 5s for Devices\n%s" "$devices")
+
+chosen=$(printf "%s\n" "$menu" |
+  wofi --dmenu -i -p "Bluetooth" -W 420 -H 280 --location top -y 14 -s "$STYLE" || true)
+
+[ -z "${chosen:-}" ] && exit 0
+
+case "$chosen" in
+*"Turn Bluetooth Off"*)
+  bluetoothctl power off >/dev/null
+  notify-send "Bluetooth" "Powered off"
+  ;;
+*"Scan 5s for Devices"*)
+  notify-send "Bluetooth" "Scanning for 5 seconds..."
+  bluetoothctl --timeout 5 scan on >/dev/null 2>&1 || true
+  exec "$0"
+  ;;
+*)
+  mac=$(echo "$chosen" | sed -E 's/.*\[([0-9A-Fa-f:]+)\].*/\1/')
+  name=$(echo "$chosen" | sed -E 's/^[● ]+//; s/[[:space:]]+\[[0-9A-Fa-f:]+\]$//')
+  if [[ "$chosen" == ●* ]]; then
+    bluetoothctl disconnect "$mac" >/dev/null && notify-send "Bluetooth" "Disconnected $name"
+  else
+    notify-send "Bluetooth" "Connecting to $name..."
+    if bluetoothctl connect "$mac" >/dev/null 2>&1; then
+      notify-send "Bluetooth" "Connected to $name"
+    else
+      notify-send -u critical "Bluetooth" "Failed to connect to $name"
+    fi
+  fi
+  ;;
+esac
