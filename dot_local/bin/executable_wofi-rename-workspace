@@ -4,7 +4,7 @@ set -euo pipefail
 ws_id=$(hyprctl activeworkspace -j | jq -r '.id')
 ws_name=$(hyprctl activeworkspace -j | jq -r '.name')
 
-new_name=$(printf "" | wofi --dmenu -i -p "Rename [$ws_name]" || true)
+new_name=$(printf "\n" | wofi --dmenu -i -L 1 -W 360 -H 64 -s "$HOME/.config/wofi/prompt.css" -p "Rename [$ws_name]" || true)
 [ -z "${new_name:-}" ] && exit 0
 
-hyprctl dispatch "hl.dsp.workspace.rename({ workspace = ${ws_id}, name = \"${new_name}\" })"
+hyprctl dispatch renameworkspace "$ws_id" "$new_name"

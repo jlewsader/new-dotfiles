@@ -1,0 +1,21 @@
+@import "/home/jlewsader/.config/wofi/style.css";
+
+#outer-box {
+  margin: 8px;
+}
+
+#input,
+#input:focus {
+  margin: 0px;
+  color: #f5f5f7;
+  caret-color: #f5f5f7;
+}
+
+#scroll,
+#inner-box {
+  min-height: 0px;
+  max-height: 0px;
+  margin: 0px;
+  padding: 0px;
+  border: none;
+}
