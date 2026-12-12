@@ -60,3 +60,41 @@ window#waybar {
   color: #ffffff;
   padding: 2px 13px;
 }
+
+#workspaces {
+  background: transparent;
+  margin: 0px 4px;
+  padding: 0px;
+}
+
+#workspaces button {
+  font-family: "SF Pro Display", "JetBrainsMono Nerd Font";
+  font-size: 12px;
+  font-weight: 600;
+  color: @subtext0;
+  background-color: alpha(@surface1, 0.45);
+  border: none;
+  border-radius: 999px;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0px 8px;
+  margin: 2px 2px;
+  transition: all 0.2s ease;
+}
+
+#workspaces button:hover {
+  color: @text;
+  background-color: alpha(@surface2, 0.75);
+}
+
+#workspaces button.active {
+  color: @crust;
+  background-color: @blue;
+  font-weight: 700;
+  padding: 0px 11px;
+}
+
+#workspaces button.urgent {
+  color: @crust;
+  background-color: @red;
+}

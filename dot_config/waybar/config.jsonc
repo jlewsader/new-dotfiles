@@ -5,9 +5,21 @@
 
   "modules-center": [
     "custom/control-center",
+    "hyprland/workspaces",
     "clock",
+    "hyprland/submap",
     "custom/spotlight"
   ],
+
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "on-click": "activate",
+    "enable-bar-scroll": true,
+    "scroll-speed": 1,
+    "all-outputs": false,
+    "show-special": false,
+    "sort-by": "id"
+  },  
 
   "custom/control-center": {
     "format": "󰒓",
