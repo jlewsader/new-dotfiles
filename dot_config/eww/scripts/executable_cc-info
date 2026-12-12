@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-}" in
+# --- Live Pollers ---
+tailscale-state)
+  ts=$(tailscale status --json 2>/dev/null | jq -r '.BackendState // "Stopped"' || echo "Stopped")
+  [ "$ts" = "Running" ] && echo "true" || echo "false"
+  ;;
+tailscale-sub)
+  ts_json=$(tailscale status --json 2>/dev/null || true)
+  if [ "$(printf '%s' "$ts_json" | jq -r '.BackendState // "Stopped"')" = "Running" ]; then
+    printf '%s\n' "$ts_json" | jq -r '.TailscaleIPs[0] // "Connected"'
+  else
+    echo "Disconnected"
+  fi
+  ;;
+wifi-state)
+  ssid=$(nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | awk -F: '$1=="yes"{print $2; exit}' || true)
+  [ -n "$ssid" ] && echo "true" || echo "false"
+  ;;
+wifi-sub)
+  ssid=$(nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | awk -F: '$1=="yes"{print $2; exit}' || true)
+  echo "${ssid:-Not Connected}"
+  ;;
+bt-state)
+  bluetoothctl show 2>/dev/null | grep -q "Powered: yes" && echo "true" || echo "false"
+  ;;
+bt-sub)
+  if bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
+    dev=$(bluetoothctl devices Connected 2>/dev/null | head -n1 | cut -d' ' -f3- || true)
+    echo "${dev:-On}"
+  else
+    echo "Off"
+  fi
+  ;;
+dnd-state)
+  makoctl mode 2>/dev/null | grep -q "do-not-disturb" && echo "true" || echo "false"
+  ;;
+vol-listen)
+  wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null |
+    awk '{printf "%d\n", ($2 * 100) + 0.5}' || echo "50"
+  pactl subscribe 2>/dev/null | grep --line-buffered -E "sink|server" | while read -r _; do
+    wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null |
+      awk '{printf "%d\n", ($2 * 100) + 0.5}'
+  done
+  ;;
+vol-get)
+  wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null |
+    awk '{printf "%d\n", ($2 * 100) + 0.5}' || echo "50"
+  ;;
+bri-get)
+  if command -v brightnessctl >/dev/null 2>&1 && ls /sys/class/backlight/* >/dev/null 2>&1; then
+    brightnessctl -m 2>/dev/null | awk -F, '{gsub(/%/,"",$4); print $4}'
+  else
+    echo "100"
+  fi
+  ;;
+
+# --- Actions ---
+toggle-tailscale)
+  ts=$(tailscale status --json 2>/dev/null | jq -r '.BackendState // "Stopped"' || echo "Stopped")
+  if [ "$ts" = "Running" ]; then
+    tailscale down || pkexec tailscale down
+    notify-send -a "Control Center" "Tailscale" "Disconnected"
+  else
+    tailscale up || pkexec tailscale up
+    notify-send -a "Control Center" "Tailscale" "Connected to tailnet"
+  fi
+  pkill -RTMIN+8 waybar || true
+  ;;
+toggle-wifi)
+  if nmcli radio wifi | grep -q "enabled"; then
+    nmcli radio wifi off
+  else
+    nmcli radio wifi on
+  fi
+  ;;
+toggle-bt)
+  if bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
+    bluetoothctl power off >/dev/null
+  else
+    bluetoothctl power on >/dev/null
+  fi
+  ;;
+toggle-dnd)
+  makoctl mode -t do-not-disturb
+  ;;
+vol-set)
+  wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ "${2}%"
+  ;;
+bri-set)
+  brightnessctl set "${2}%" >/dev/null 2>&1 || true
+  ;;
+esac

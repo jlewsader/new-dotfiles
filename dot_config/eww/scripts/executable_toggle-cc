@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if eww active-windows | grep -q "control-center:"; then
+  eww close control-center control-center-closer
+else
+  eww open control-center-closer
+  eww open control-center
+fi

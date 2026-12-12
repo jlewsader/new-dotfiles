@@ -1,0 +1,124 @@
+;; --- Pollers ---
+(defpoll ts_on   :interval "2s" `~/.config/eww/scripts/cc-info tailscale-state`)
+(defpoll ts_sub  :interval "2s" `~/.config/eww/scripts/cc-info tailscale-sub`)
+(defpoll wifi_on :interval "3s" `~/.config/eww/scripts/cc-info wifi-state`)
+(defpoll wifi_sub :interval "3s" `~/.config/eww/scripts/cc-info wifi-sub`)
+(defpoll bt_on   :interval "3s" `~/.config/eww/scripts/cc-info bt-state`)
+(defpoll bt_sub  :interval "3s" `~/.config/eww/scripts/cc-info bt-sub`)
+(defpoll dnd_on  :interval "1s" `~/.config/eww/scripts/cc-info dnd-state`)
+(deflisten vol_val :initial "50" `~/.config/eww/scripts/cc-info vol-listen`)
+(defpoll bri_val :interval "2s" `~/.config/eww/scripts/cc-info bri-get`)
+
+;; --- Reusable Squircle Tile ---
+(defwidget cc-tile [icon title sub active onclick]
+  (button
+    :class {active == "true" ? "cc-tile active" : "cc-tile"}
+    :onclick onclick
+    (box :orientation "h" :space-evenly false :spacing 12
+      (box :class "tile-icon-wrap" :halign "center" :valign "center"
+        (label :class "tile-icon" :halign "center" :valign "center" :xalign 0.5 :text icon))
+      (box :orientation "v" :valign "center" :space-evenly false
+        (label :class "tile-title" :halign "start" :text title)
+        (label :class "tile-sub" :halign "start" :limit-width 15 :text sub)))))
+
+;; --- Main Control Center Card ---
+(defwidget control-center-layout []
+  (box :class "cc-shell" :orientation "v" :space-evenly false :spacing 12
+    ;; Header row with Close button
+    (box :class "cc-header" :orientation "h" :space-evenly true
+      (label :class "cc-heading" :halign "start" :text "Control Center")
+      (button :class "cc-close" :halign "end" :onclick "eww close control-center control-center-closer" "󰅖"))
+
+    ;; 2x2 Connectivity & Focus Grid
+    (box :orientation "h" :spacing 10
+      (cc-tile
+        :icon "󰖂"
+        :title "Tailscale"
+        :sub ts_sub
+        :active ts_on
+        :onclick "~/.config/eww/scripts/cc-info toggle-tailscale && eww poll ts_on ts_sub")
+      (cc-tile
+        :icon "󰤨"
+        :title "Wi-Fi"
+        :sub wifi_sub
+        :active wifi_on
+        :onclick "~/.config/eww/scripts/cc-info toggle-wifi && eww poll wifi_on wifi_sub"))
+
+    (box :orientation "h" :spacing 10
+      (cc-tile
+        :icon "󰂯"
+        :title "Bluetooth"
+        :sub bt_sub
+        :active bt_on
+        :onclick "~/.config/eww/scripts/cc-info toggle-bt && eww poll bt_on bt_sub")
+      (cc-tile
+        :icon "󰂛"
+        :title "Focus"
+        :sub {dnd_on == "true" ? "Do Not Disturb" : "Notifications On"}
+        :active dnd_on
+        :onclick "~/.config/eww/scripts/cc-info toggle-dnd && eww poll dnd_on"))
+
+    ;; Volume Slider Pill
+    (box :class "cc-slider-card" :orientation "v" :space-evenly false :spacing 6
+      (box :orientation "h"
+        (label :class "slider-label" :halign "start" :text "󰕾  Volume")
+        (label :class "slider-pct" :halign "end" :text "${vol_val}%"))
+      (scale
+        :class "cc-scale"
+        :min 0
+        :max 101
+        :value vol_val
+        :onchange "~/.config/eww/scripts/cc-info vol-set {}"))
+
+    ;; Brightness Slider Pill
+    (box :class "cc-slider-card" :orientation "v" :space-evenly false :spacing 6
+      (box :orientation "h"
+        (label :class "slider-label" :halign "start" :text "󰃟  Brightness")
+        (label :class "slider-pct" :halign "end" :text "${bri_val}%"))
+      (scale
+        :class "cc-scale"
+        :min 5
+        :max 101
+        :value bri_val
+        :onchange "~/.config/eww/scripts/cc-info bri-set {}"))
+
+    ;; Bottom Quick Action Row
+    (box :class "cc-actions" :orientation "h" :spacing 10
+      (button :class "cc-action-btn"
+        :onclick "eww close control-center control-center-closer && kdeconnect-app &"
+        "  KDE Connect")
+      (button :class "cc-action-btn"
+        :onclick "eww close control-center control-center-closer && sleep 0.2 && grim -g \"$(slurp)\" - | wl-copy"
+        "󰹑  Screenshot")
+      (button :class "cc-action-btn"
+        :onclick "eww close control-center control-center-closer && pavucontrol &"
+        "󰓃  Mixer"))))
+
+;; --- Transparent Full-Screen Click-Away Closer ---
+(defwindow control-center-closer
+  :monitor 0
+  :geometry (geometry
+              :x "0px"
+              :y "0px"
+              :width "100%"
+              :height "100%"
+              :anchor "top left")
+  :stacking "foreground"
+  :exclusive false
+  :focusable false
+  (button
+    :class "cc-closer"
+    :onclick "eww close control-center control-center-closer"))
+
+;; --- Floating Wayland Window ---
+(defwindow control-center
+  :monitor 0
+  :geometry (geometry
+              :x "0px"
+              :y "36px"
+              :width "370px"
+              :anchor "top center")
+  :stacking "overlay"
+  :exclusive false
+  :focusable false
+  (control-center-layout))

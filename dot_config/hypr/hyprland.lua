@@ -59,6 +59,7 @@ local editor = terminal .. " -e nvim"
 hl.on("hyprland.start", function()
 	hl.exec_cmd("waybar")
 	hl.exec_once("swayosd-server")
+	hl.exec_once("eww daemon")
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
 	hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 20")
 	hl.exec_cmd("hyprpaper")
@@ -444,17 +445,23 @@ hl.bind(secondMod .. " + M", hl.dsp.exec_cmd("~/.local/bin/hypr-mirror-toggle"))
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind(
 	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd("swayosd-client --output-volume raise"),
+	hl.dsp.exec_cmd(
+		"swayosd-client --output-volume raise && eww update vol_val=$(~/.config/eww/scripts/cc-info vol-get)"
+	),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd("swayosd-client --output-volume lower"),
+	hl.dsp.exec_cmd(
+		"swayosd-client --output-volume lower && eww update vol_val=$(~/.config/eww/scripts/cc-info vol-get)"
+	),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioMute",
-	hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"),
+	hl.dsp.exec_cmd(
+		"swayosd-client --output-volume mute-toggle && eww update vol_val=$(~/.config/eww/scripts/cc-info vol-get)"
+	),
 	{ locked = true, repeating = true }
 )
 hl.bind(
@@ -464,12 +471,12 @@ hl.bind(
 )
 hl.bind(
 	"XF86MonBrightnessUp",
-	hl.dsp.exec_cmd("swayosd-client --brightness raise"),
+	hl.dsp.exec_cmd("swayosd-client --brightness raise && eww update bri_val=$(~/.config/eww/scripts/cc-info bri-get)"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86MonBrightnessDown",
-	hl.dsp.exec_cmd("swayosd-client --brightness lower"),
+	hl.dsp.exec_cmd("swayosd-client --brightness lower && eww update bri_val=$(~/.config/eww/scripts/cc-info bri-get)"),
 	{ locked = true, repeating = true }
 )
 
@@ -544,6 +551,14 @@ hl.layer_rule({
 hl.layer_rule({
 	name = "mako-notifications",
 	match = { namespace = "notifications" },
+	animation = "slide top",
+	blur = true,
+	ignore_alpha = 0.2,
+})
+
+hl.layer_rule({
+	name = "eww-control-center",
+	match = { namespace = "gtk-layer-shell" },
 	animation = "slide top",
 	blur = true,
 	ignore_alpha = 0.2,

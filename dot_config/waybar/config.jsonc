@@ -32,7 +32,7 @@
   "custom/control-center": {
     "format": "󰒓",
     "tooltip-format": "Quick Controls (Wi-Fi / Audio / Tailscale)",
-    "on-click": "$HOME/.local/bin/wofi-control-center"
+    "on-click": "$HOME/.config/eww/scripts/toggle-cc"
   },
 
   "clock": {
