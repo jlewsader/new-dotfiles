@@ -7,4 +7,8 @@ ws_name=$(hyprctl activeworkspace -j | jq -r '.name')
 new_name=$(printf "\n" | wofi --dmenu -i -L 1 -W 360 -H 64 -s "$HOME/.config/wofi/prompt.css" -p "Rename [$ws_name]" || true)
 [ -z "${new_name:-}" ] && exit 0
 
-hyprctl dispatch renameworkspace "$ws_id" "$new_name"
+# Sanitize quotes/backslashes before interpolating into Lua table
+safe_name=${new_name//\\/}
+safe_name=${safe_name//\"/}
+
+hyprctl dispatch "hl.dsp.workspace.rename({ workspace = ${ws_id}, name = \"${safe_name}\" })"
