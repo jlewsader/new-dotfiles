@@ -1,7 +1,7 @@
 @import "mocha.css";
 
 * {
-  font-family: "SF Pro Text", "JetBrainsMono Nerd Font";
+  font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
   font-size: 13px;
   font-weight: 500;
   box-shadow: none;
@@ -79,7 +79,7 @@ window#waybar {
   min-height: 22px;
   padding: 0px 8px;
   margin: 2px 2px;
-  transition: all 0.2s ease;
+  transition: background-color 550ms ease-in-out, color 350ms ease-in-out;
 }
 
 #workspaces button:hover {

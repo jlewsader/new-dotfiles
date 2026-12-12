@@ -19,11 +19,13 @@
   "hyprland/workspaces": {
     "format": "{name}",
     "on-click": "activate",
-    "enable-bar-scroll": true,
     "scroll-speed": 1,
     "all-outputs": false,
     "show-special": false,
-    "sort-by": "id"
+    "sort-by": "id",
+    "persistent-workspaces": {
+      "*": 5
+    }
   },  
 
   "custom/control-center": {
