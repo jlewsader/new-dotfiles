@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if hyprctl monitors -j | jq -e '.[] | select(.name == "HDMI-A-1") | .mirror' | grep -qv "none"; then
+  hyprctl keyword monitor "HDMI-A-1,preferred,auto,auto"
+  notify-send "Display" "HDMI-A-1 set to extended"
+else
+  hyprctl keyword monitor "HDMI-A-1,preferred,auto,auto,mirror,eDP-1"
+  notify-send "Display" "HDMI-A-1 mirroring eDP-1"
+fi

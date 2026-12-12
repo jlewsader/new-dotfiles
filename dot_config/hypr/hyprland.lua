@@ -28,9 +28,9 @@ hl.monitor({
 
 hl.monitor({
 	output = "HDMI-A-1",
-	mode = "3840x2160@30",
-	position = "1280x0",
-	scale = "2",
+	mode = "preferred",
+	position = "auto",
+	scale = "auto",
 })
 
 ---------------------
@@ -335,7 +335,7 @@ hl.bind(secondMod .. " + A", hl.dsp.exec_cmd(ai))
 hl.bind(secondMod .. " + T", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(secondMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
 hl.bind(mainMod .. " + F11", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
-hl.bind(secondMod .. " + P", hl.dsp.window.pseudo())
+hl.bind(secondMod .. " + P", hl.dsp.exec_cmd("xdg-open http://localhost:631"))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
@@ -343,10 +343,18 @@ hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 
--- Super+Tab to toggle between focused window
-hl.bind(mainMod .. " + tab", hl.dsp.focus({ last = true }))
--- Super+Shift+Tab to cycle up through workspaces
+-- Alt+Tab to bounce between the last focused window
+hl.bind("ALT + tab", hl.dsp.focus({ last = true }))
+-- Alt+Shift+Tab to cycle through windows
+hl.bind("ALT + SHIFT + tab", hl.dsp.window.cycle_next())
+
+-- Super+Tab to open the wofi window switcher
+hl.bind(mainMod .. " + tab", hl.dsp.exec_cmd("~/.local/bin/wofi-window-switch"))
+-- Super+Shift+Tab to cycle through workspaces
 hl.bind(secondMod .. " + tab", hl.dsp.focus({ workspace = "e+1" }))
+
+-- Super+Shift+R to rename current workspace.
+hl.bind(secondMod .. " + R", hl.dsp.exec_cmd("~/.local/bin/wofi-rename-workspace"))
 
 -- VIM-style focus keys
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
@@ -412,6 +420,9 @@ end)
 hl.bind("print", hl.dsp.exec_cmd("grim ~/Pictures/Screenshots/screenshot_$(date +'%Y-%m-%d_%H-%M-%S').png"))
 hl.bind(mainMod .. " + print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'))
 hl.bind(secondMod .. " + print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'))
+
+-- SUPER + M to toggle screen mirroring.
+hl.bind(secondMod .. " + M", hl.dsp.exec_cmd("~/.local/bin/hypr-mirror-toggle"))
 
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind(

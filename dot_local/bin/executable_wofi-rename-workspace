@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ws_id=$(hyprctl activeworkspace -j | jq -r '.id')
+ws_name=$(hyprctl activeworkspace -j | jq -r '.name')
+
+new_name=$(printf "" | wofi --dmenu -i -p "Rename [$ws_name]" || true)
+[ -z "${new_name:-}" ] && exit 0
+
+hyprctl dispatch "hl.dsp.workspace.rename({ workspace = ${ws_id}, name = \"${new_name}\" })"

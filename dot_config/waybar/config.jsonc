@@ -24,12 +24,9 @@
 },
 
 "hyprland/window": {
-    "format": "{class} — {title}",
+    "format": "{title}",
     "max-length": 30,
     "separate-outputs": true,
-    "rewrite": {
-      " — ": "Arch Linux "
-    }
 },
 
   "battery": {

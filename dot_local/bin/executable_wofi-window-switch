@@ -1,0 +1,45 @@
+# #!/usr/bin/env bash
+# set -euo pipefail
+#
+# clients=$(hyprctl clients -j | jq -c '[.[] | select(.mapped == true)]')
+# lines=$(echo "$clients" | jq -r 'to_entries[] | "\(.key + 1): [\(.value.workspace.name)] \(.value.class) — \(.value.title)"')
+#
+# selected=$(echo "$lines" | wofi --dmenu -i -p "Windows")
+# [ -z "${selected:-}" ] && exit 0
+#
+# idx=$((${selected%%:*} - 1))
+# addr=$(echo "$clients" | jq -r ".[$idx].address")
+#
+# hyprctl dispatch "hl.dsp.focus({ window = \"address:${addr}\" })"
+set -euo pipefail
+
+clients=$(hyprctl clients -j | jq -c '[.[] | select(.mapped == true)]')
+
+lines=$(echo "$clients" | jq -r '
+  def clean_class(c):
+    {
+      "firefox": "Browser",
+      "kitty": "Terminal",
+      "org.kde.dolphin": "Files",
+      "code": "VS Code",
+      "teams-for-linux": "Teams"
+    }[c] // c;
+
+  def clean_title(t):
+    t
+    | sub(" — Mozilla Firefox$"; "")
+    | sub(" - Visual Studio Code$"; "")
+    | gsub("\\s+"; " ")
+    | if length > 60 then .[:57] + "..." else . end;
+
+  to_entries[] |
+  "\(.key + 1): [\(.value.workspace.name)] \(clean_class(.value.class)) — \(clean_title(.value.title))"
+')
+
+selected=$(echo "$lines" | wofi --dmenu -i -p "Windows")
+[ -z "${selected:-}" ] && exit 0
+
+idx=$((${selected%%:*} - 1))
+addr=$(echo "$clients" | jq -r ".[$idx].address")
+
+hyprctl dispatch "hl.dsp.focus({ window = \"address:${addr}\" })"

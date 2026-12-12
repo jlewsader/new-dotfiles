@@ -36,8 +36,24 @@ alias mv='mv -i'
 mk() {
   mkdir --parents "$1" && cd "$1"
 }
+
 alias rf='rm -rf'
 alias sudo='sudo '  # allow aliases with sudo
+
+pdf() {
+  if [ -z "$1" ]; then
+    echo "Usage: pdf <filename.md>"
+    return 1
+  fi
+  local input="$1"
+  local output="${input%.md}.pdf"
+  if [ ! -f "$input" ]; then
+    echo "Error: File '$input' not found."
+    return 1
+  fi
+  echo "Converting $input -> $output..."
+  pandoc "$input" -o "$output"
+}
 
 # Git
 alias gi='git init'
