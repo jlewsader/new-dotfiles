@@ -507,6 +507,11 @@ hl.window_rule({
 --     no_anim = true,
 -- })
 -- overlayLayerRule:set_enabled(false)
+hl.layer_rule({
+	name = "blur-wofi",
+	match = { namespace = "^wofi$" },
+	blur = true,
+})
 
 -- Hyprland-run windowrule
 hl.window_rule({
