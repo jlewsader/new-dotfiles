@@ -299,6 +299,9 @@ hl.device({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 local secondMod = "SUPER + SHIFT"
 
+-- Wofi Bitwarden passwords with rbw
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("rofi-rbw"))
+
 -- Cliphist and Tesseract clipboard Wofi
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("cliphist list | wofi --dmenu | cliphist decode | wl-copy"))
 hl.bind(secondMod .. " + O", hl.dsp.exec_cmd('grim -g "$(slurp)" - | tesseract - - | wl-copy'))
@@ -335,7 +338,6 @@ hl.bind(secondMod .. " + A", hl.dsp.exec_cmd(ai))
 hl.bind(secondMod .. " + T", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(secondMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
 hl.bind(mainMod .. " + F11", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
-hl.bind(secondMod .. " + P", hl.dsp.exec_cmd("xdg-open http://localhost:631"))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
