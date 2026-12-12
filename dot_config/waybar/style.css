@@ -3,128 +3,60 @@
 * {
   font-family: "SF Pro Text", "JetBrainsMono Nerd Font";
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 500;
   box-shadow: none;
   text-shadow: none;
 }
 
+/* Transparent top bar so the Dynamic Island floats cleanly */
 window#waybar {
-  background-color: rgba(24, 24, 37, 0.8);
+  background-color: transparent;
   color: @text;
   border: none;
 }
 
-#workspaces button.active {
-  background: @green;
-  color: #11111b;
-  font-weight: 700;
+/* The Dynamic Island Pill */
+.modules-center {
+  background-color: rgba(11, 11, 16, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin: 6px 0px;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-#workspaces button {
-  font-family: "SF Pro Display", "JetBrainsMono Nerd Font";
-  font-weight: 600;
-  margin: 7px 2px;
-  background: transparent;
-  border-radius: 4px;
-  color: @text;
-  border: none;
-  padding: 0px;
+.modules-center:hover {
+  background-color: rgba(17, 17, 27, 0.98);
+  border-color: rgba(255, 255, 255, 0.18);
+  padding: 3px 20px;
 }
 
-#workspaces button label {
-  font-family: "SF Pro Display", "JetBrainsMono Nerd Font";
-  font-weight: 600;
-  padding: 2px 8px;
-}
-
-#workspaces button.active label {
-  font-weight: 700;
-  color: #11111b;
-}
-
-#submap,
-#workspaces button.urgent {
-  background: @red;
-  color: #11111b;
-}
-
-#submap,
-#battery, 
-#bluetooth,
-#custom-kdeconnect,
-#pulseaudio,
-#network,
-#cpu,
-#memory {
-  padding: 2px 8px;
-  margin: 5px 3px;
-  font-family: "SF Pro Display", "JetBrainsMono Nerd Font";
-  font-weight: 600;
-}
-
-#window,
-#window label {
-  font-size: 14px;
-  font-family: "SF Pro Rounded", "JetBrainsMono Nerd Font";
-  font-weight: 700;
-}
-
+/* Clock inside the Island */
 #clock {
-  font-family: "SF Pro Rounded", "JetBrainsMono Nerd Font";
-  font-weight: 700;
-  font-size: 14px;
-  padding: 2px 8px;
-}
-
-tooltip {
-  background: @surface0;
-  border: 1px solid @surface1;
-  border-radius: 6px;
-}
-
-tooltip label {
-  font-family: "SF Pro Text", "JetBrainsMono Nerd Font";
-  color: @text;
-  padding: 4px;
-}
-
-#battery {
-    color: @text;
-    background-color: transparent;
-}
-
-/* Yellow color when battery drops to 30% or below */
-#battery.warning {
-    color: @yellow;
-}
-
-/* Red color when battery drops to 15% or below */
-#battery.critical {
-    color: @red;
-}
-
-/* Keep regular colors while charging so it doesn't look critical */
-#battery.charging {
-    color: @green;
-}
-
-#custom-tailscale {
-  padding: 2px 8px;
-  margin: 5px 3px;
   font-family: "SF Pro Display", "JetBrainsMono Nerd Font";
   font-weight: 600;
-  color: @text;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+  color: #f5f5f7;
+  padding: 2px 10px;
 }
 
-#custom-tailscale.connected {
-  color: @green;
+/* Left & Right Island Action Buttons */
+#custom-control-center,
+#custom-spotlight {
+  font-family: "SF Pro Display", "JetBrainsMono Nerd Font";
+  font-size: 13px;
+  color: @subtext0;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 999px;
+  padding: 2px 9px;
+  margin: 1px 2px;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-#custom-tailscale.exit-node {
-  color: @peach;
-  font-weight: 700;
-}
-
-#custom-tailscale.disconnected {
-  color: @overlay0;
+#custom-control-center:hover,
+#custom-spotlight:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  padding: 2px 13px;
 }

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+choice=$(printf "󰤨  Wi-Fi & Hotspots\n󰂯  Bluetooth Devices\n󰖂  Tailscale & Exit Nodes\n󰕾  Audio Output Sink\n󰍹  Toggle Presentation Mirror" |
+  wofi --dmenu -i -p "Control Center" -W 340 -H 250 --location top -y 12 -s "$HOME/.config/wofi/spotlight.css" || true)
+
+case "${choice:-}" in
+*"Wi-Fi & Hotspots"*) "$HOME/.local/bin/wofi-wifi" ;;
+*"Bluetooth Devices"*) blueman-manager >/dev/null 2>&1 || bluetoothctl ;;
+*"Tailscale & Exit Nodes"*) "$HOME/.local/bin/wofi-tailscale" ;;
+*"Audio Output Sink"*) "$HOME/.local/bin/wofi-audio-sink" ;;
+*"Toggle Presentation Mirror"*) "$HOME/.local/bin/hypr-mirror-toggle" ;;
+esac

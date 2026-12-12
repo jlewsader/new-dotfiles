@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+pkill wofi 2>/dev/null || wofi --show drun --allow-images --location top -y 14 -W 540 -H 340 -s "$HOME/.config/wofi/spotlight.css" -p "Spotlight Search"

@@ -111,9 +111,9 @@ local colors = require("catppuccin-mocha")
 hl.config({
 	general = {
 		gaps_in = 5,
-		gaps_out = 10,
+		gaps_out = 5,
 
-		border_size = 3,
+		border_size = 1,
 
 		col = {
 			active_border = { colors = { colors.sky, colors.sapphire }, angle = 45 },
@@ -329,7 +329,7 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(editor))
 
-hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(launcher))
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/wofi-spotlight"))
 hl.bind(secondMod .. " + Space", hl.dsp.exec_cmd(runner))
 hl.bind(mainMod .. " + equal", hl.dsp.exec_cmd(calc))
 hl.bind(secondMod .. " + A", hl.dsp.exec_cmd(ai))
@@ -513,6 +513,8 @@ hl.layer_rule({
 	name = "blur-wofi",
 	match = { namespace = "^wofi$" },
 	blur = true,
+	ignore_alpha = 0.2,
+	animation = "popin 85%",
 })
 
 -- Hyprland-run windowrule
