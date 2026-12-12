@@ -44,8 +44,6 @@ window#waybar {
 /* Left & Right Island Action Buttons */
 #custom-control-center,
 #custom-spotlight {
-  font-family: "SF Pro Display", "JetBrainsMono Nerd Font";
-  font-size: 13px;
   color: @subtext0;
   background-color: rgba(255, 255, 255, 0.05);
   border-radius: 999px;
@@ -59,6 +57,19 @@ window#waybar {
   background-color: rgba(255, 255, 255, 0.14);
   color: #ffffff;
   padding: 2px 13px;
+}
+
+#custom-connectivity {
+  color: @sapphire;
+  background-color: alpha(@surface1, 0.45);
+  border-radius: 999px;
+  min-height: 20px;
+  padding: 1px 9px;
+  margin: 1px 2px;
+}
+
+#custom-connectivity.tailscale.kdeconnect {
+  color: @teal;
 }
 
 #workspaces {

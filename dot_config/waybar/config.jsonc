@@ -12,6 +12,7 @@
     "hyprland/workspaces",
     "clock",
     "hyprland/submap",
+    "custom/connectivity",
     "battery",
     "custom/spotlight"
   ],
@@ -58,4 +59,11 @@
       "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
       "tooltip-format": "{timeTo}\nHealth: {health}% • Power: {power}W"
     },  
+   "custom/connectivity": {
+      "exec": "$HOME/.local/bin/waybar-connectivity",
+      "return-type": "json",
+      "interval": 5,
+      "format": "{}",
+      "tooltip": true,
+    },
   }

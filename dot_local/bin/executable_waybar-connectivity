@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ts_active=false
+kde_devices=""
+
+# 1. Check Tailscale state
+if command -v tailscale >/dev/null 2>&1; then
+  ts_state=$(tailscale status --json 2>/dev/null | jq -r '.BackendState // empty' || true)
+  if [ "$ts_state" = "Running" ]; then
+    ts_active=true
+  fi
+fi
+
+# 2. Check reachable/paired KDE Connect devices
+if command -v kdeconnect-cli >/dev/null 2>&1; then
+  kde_devices=$(kdeconnect-cli -a --name-only 2>/dev/null | sed '/^$/d' || true)
+fi
+
+# Hide module completely when neither is active
+if [ "$ts_active" = false ] && [ -z "$kde_devices" ]; then
+  printf '{"text":"","tooltip":"","class":"inactive"}\n'
+  exit 0
+fi
+
+icons=()
+tips=()
+classes=()
+
+if [ "$ts_active" = true ]; then
+  icons+=("󰖂")
+  tips+=("Tailscale: Connected")
+  classes+=("tailscale")
+fi
+
+if [ -n "$kde_devices" ]; then
+  icons+=("")
+  dev_list=$(printf '%s' "$kde_devices" | paste -sd ', ' -)
+  tips+=("KDE Connect: ${dev_list}")
+  classes+=("kdeconnect")
+fi
+
+text=$(IFS=" "; echo "${icons[*]}")
+tooltip=$(printf '%s\n' "${tips[@]}" | paste -sd '\n' -)
+class=$(IFS=" "; echo "${classes[*]}")
+
+jq -nc \
+  --arg text "$text" \
+  --arg tooltip "$tooltip" \
+  --arg class "$class" \
+  '{text: $text, tooltip: $tooltip, class: $class}'
