@@ -117,7 +117,8 @@
           "default": ["󰕿", "󰖀", "󰕾"]
       },
       "scroll-step": 2,
-      "on-click": "pavucontrol",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+      "on-click-right": "$HOME/.local/bin/wofi-audio-sink",
       "reverse-scrolling": true
   },
   "custom/kdeconnect": {

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Parse PipeWire Audio Sinks from wpctl status
+sinks=$(wpctl status | awk '
+  /Audio/,/Video/ {
+    if ($0 ~ /Sinks:/) { in_sinks=1; next }
+    if ($0 ~ /Sink endpoints:|Sources:|Filters:|Video/) { in_sinks=0 }
+    if (in_sinks && $0 ~ /[0-9]+\./) {
+      line = $0
+      gsub(/^[[:space:]]*│?[[:space:]]*\*?[[:space:]]*/, "", line)
+      gsub(/[[:space:]]*\[vol:.*$/, "", line)
+      active = ($0 ~ /\*/) ? "● " : "  "
+      id = line
+      sub(/\..*$/, "", id)
+      desc = line
+      sub(/^[0-9]+\.[[:space:]]*/, "", desc)
+      printf "%s%s — %s\n", active, id, desc
+    }
+  }
+')
+
+[ -z "${sinks:-}" ] && { notify-send "Audio" "No output sinks found"; exit 0; }
+
+chosen=$(printf "%s\n" "$sinks" | wofi --dmenu -i -p "Audio Output" -W 480 -H 240 || true)
+[ -z "${chosen:-}" ] && exit 0
+
+sink_id=$(echo "$chosen" | sed -E 's/^[● ]+//; s/[[:space:]]+—.*//')
+wpctl set-default "$sink_id"
+sink_name=$(echo "$chosen" | sed -E 's/^[^—]+—[[:space:]]*//')
+notify-send "Audio Output" "Switched to $sink_name"
