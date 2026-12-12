@@ -521,3 +521,5 @@ hl.window_rule({
 	move = "20 monitor_h-120",
 	float = true,
 })
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
