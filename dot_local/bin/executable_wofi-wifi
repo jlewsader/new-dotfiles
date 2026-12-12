@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+notify-send -t 2000 "Wi-Fi" "Scanning networks..."
+
+# List unique SSIDs with signal bars and security indicator
+wifi_list=$(nmcli --fields "IN-USE,SECURITY,SIGNAL,SSID" device wifi list --rescan yes | tail -n +2 | awk '
+  $0 !~ /--/ {
+    in_use = ($1 == "*") ? "󰤨 " : "   ";
+    sec = ($2 != "" && $2 != "--") ? " " : "  ";
+    sig = $3 "%";
+    $1=""; $2=""; $3="";
+    sub(/^[ \t]+/, "");
+    if ($0 != "" && !seen[$0]++) {
+      printf "%s%s%-32s %4s\n", in_use, sec, $0, sig
+    }
+  }
+')
+
+chosen=$(printf "%s\n󰖪  Toggle Wi-Fi Off/On" "$wifi_list" | wofi --dmenu -i -p "Wi-Fi" -W 460 -H 320 || true)
+[ -z "${chosen:-}" ] && exit 0
+
+if [[ "$chosen" == *"Toggle Wi-Fi Off/On"* ]]; then
+  if [ "$(nmcli radio wifi)" = "enabled" ]; then
+    nmcli radio wifi off && notify-send "Wi-Fi" "Radio disabled"
+  else
+    nmcli radio wifi on && notify-send "Wi-Fi" "Radio enabled"
+  fi
+  exit 0
+fi
+
+# Strip status icon, lock icon, and trailing signal percentage
+ssid=$(echo "$chosen" | sed -E 's/^[^[:alnum:]]+//; s/[[:space:]]+[0-9]+%$//')
+
+# Reconnect immediately if already saved; otherwise prompt for password
+if nmcli -t -f NAME connection show | grep -Fxq "$ssid"; then
+  nmcli connection up id "$ssid" && notify-send "Wi-Fi" "Connected to $ssid"
+else
+  wifi_pass=$(printf "" | wofi --dmenu -P -p "Password for $ssid" -W 420 -H 120 || true)
+  [ -z "${wifi_pass:-}" ] && exit 0
+  nmcli device wifi connect "$ssid" password "$wifi_pass" && notify-send "Wi-Fi" "Connected to $ssid"
+fi

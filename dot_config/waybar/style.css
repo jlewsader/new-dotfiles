@@ -108,3 +108,23 @@ tooltip label {
     color: @green;
 }
 
+#custom-tailscale {
+  padding: 2px 8px;
+  margin: 5px 3px;
+  font-family: "SF Pro Display", "JetBrainsMono Nerd Font";
+  font-weight: 600;
+  color: @text;
+}
+
+#custom-tailscale.connected {
+  color: @green;
+}
+
+#custom-tailscale.exit-node {
+  color: @peach;
+  font-weight: 700;
+}
+
+#custom-tailscale.disconnected {
+  color: @overlay0;
+}

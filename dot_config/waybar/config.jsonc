@@ -8,6 +8,7 @@
     "custom/kdeconnect",
     "bluetooth",
     "network",
+    "custom/tailscale",
     "battery",
     "pulseaudio",
     "cpu",
@@ -96,7 +97,7 @@
     "tooltip-format-ethernet": "{ifname} ",
     "tooltip-format-disconnected": "󰖪",
     "max-length": 50,
-    "on-click": "exec kitty --title=nmtui -e nmtui"
+    "on-click": "~/.local/bin/wofi-wifi"
   },
   "clock": {
     "tooltip": true,
@@ -124,5 +125,13 @@
       "return-type": "json",
       "interval": 10,
       "on-click": "kdeconnect-app"
+  },
+  "custom/tailscale": {
+    "exec": "~/.local/bin/waybar-tailscale",
+    "return-type": "json",
+    "interval": 10,
+    "signal": 9,
+    "on-click": "~/.local/bin/wofi-tailscale",
+    "on-click-right": "tailscale ip -4 | wl-copy && notify-send 'Tailscale' 'Copied IPv4 to clipboard'"
   }
 }

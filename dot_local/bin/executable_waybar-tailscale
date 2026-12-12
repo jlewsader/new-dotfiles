@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v tailscale >/dev/null 2>&1; then
+  printf '{"text": "󰖂 N/A", "tooltip": "Tailscale not installed", "class": "disconnected"}\n'
+  exit 0
+fi
+
+status_json=$(tailscale status --json 2>/dev/null || echo '{"BackendState":"Stopped"}')
+state=$(echo "$status_json" | jq -r '.BackendState // "Stopped"')
+
+if [ "$state" != "Running" ]; then
+  printf '{"text": "󰖂", "tooltip": "Tailscale: %s (Click to connect)", "class": "disconnected"}\n' "$state"
+  exit 0
+fi
+
+self_ip=$(echo "$status_json" | jq -r '.TailscaleIPs[0] // "No IP"')
+exit_node=$(echo "$status_json" | jq -r '.ExitNodeStatus.ID // empty')
+
+if [ -n "$exit_node" ]; then
+  exit_name=$(echo "$status_json" | jq -r --arg id "$exit_node" '.Peer[] | select(.ID == $id) | (.DNSName | split(".")[0]) // .HostName // "Exit Node"')
+  printf '{"text": "󰖂  %s", "tooltip": "Tailscale: Running (%s)\\nExit Node: %s", "class": "exit-node"}\n' "$exit_name" "$self_ip" "$exit_name"
+else
+  online_peers=$(echo "$status_json" | jq '[.Peer[]? | select(.Online == true)] | length')
+  printf '{"text": "󰖂", "tooltip": "Tailscale: Running (%s)\\nOnline peers: %s", "class": "connected"}\n' "$self_ip" "$online_peers"
+fi

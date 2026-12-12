@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+status_json=$(tailscale status --json 2>/dev/null || echo '{"BackendState":"Stopped"}')
+state=$(echo "$status_json" | jq -r '.BackendState // "Stopped"')
+
+if [ "$state" != "Running" ]; then
+  choice=$(printf "󰖂  Connect Tailscale" | wofi --dmenu -i -p "Tailscale" -W 360 -H 130 || true)
+  if [ "$choice" = "󰖂  Connect Tailscale" ]; then
+    tailscale up && notify-send "Tailscale" "Connected"
+    pkill -RTMIN+9 waybar || true
+  fi
+  exit 0
+fi
+
+# List peers advertising exit node capability
+exit_nodes=$(echo "$status_json" | jq -r '
+  .Peer[]? | select(.ExitNodeOption == true) |
+  ((.DNSName | split(".")[0]) // .HostName)
+')
+
+menu="󰜺  Disable Exit Node\n󰖪  Disconnect Tailscale"
+if [ -n "$exit_nodes" ]; then
+  while IFS= read -r node; do
+    menu="${menu}\n󰒍  Exit via: ${node}"
+  done <<< "$exit_nodes"
+fi
+
+chosen=$(printf "%b\n" "$menu" | wofi --dmenu -i -p "Tailscale" -W 420 -H 260 || true)
+[ -z "${chosen:-}" ] && exit 0
+
+case "$chosen" in
+  "󰜺  Disable Exit Node")
+    tailscale set --exit-node=""
+    notify-send "Tailscale" "Exit node disabled"
+    ;;
+  "󰖪  Disconnect Tailscale")
+    tailscale down
+    notify-send "Tailscale" "Disconnected"
+    ;;
+  "󰒍  Exit via: "*)
+    target="${chosen#󰒍  Exit via: }"
+    tailscale set --exit-node="$target" --exit-node-allow-lan-access=true
+    notify-send "Tailscale" "Routing traffic via $target"
+    ;;
+esac
+
+pkill -RTMIN+9 waybar || true
