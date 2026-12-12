@@ -154,6 +154,18 @@ hl.config({
 
 	animations = {
 		enabled = true,
+		bezier = {
+			"iosEase",
+			0.22,
+			1.0,
+			0.36,
+			1.0,
+		},
+		animation = {
+			-- Keep your existing window/workspace animations...
+			"layersIn, 1, 4, iosEase, slide top",
+			"layersOut, 1, 3, iosEase, slide top",
+		},
 	},
 })
 
@@ -511,12 +523,21 @@ hl.window_rule({
 --     no_anim = true,
 -- })
 -- overlayLayerRule:set_enabled(false)
+
 hl.layer_rule({
 	name = "blur-wofi",
 	match = { namespace = "^wofi$" },
 	blur = true,
 	ignore_alpha = 0.2,
 	animation = "popin 85%",
+})
+
+hl.layer_rule({
+	name = "mako-notifications",
+	match = { namespace = "notifications" },
+	animation = "slide top",
+	blur = true,
+	ignore_alpha = 0.2,
 })
 
 -- Hyprland-run windowrule
