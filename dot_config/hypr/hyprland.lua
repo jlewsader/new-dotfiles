@@ -352,14 +352,11 @@ hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 
 -- Alt+Tab to bounce between the last focused window
 hl.bind("ALT + tab", hl.dsp.focus({ last = true }))
--- Alt+Shift+Tab to cycle through windows
-hl.bind("ALT + SHIFT + tab", hl.dsp.window.cycle_next())
-
--- Super+Tab to open the wofi window switcher
-hl.bind(mainMod .. " + tab", hl.dsp.exec_cmd("~/.local/bin/wofi-window-switch"))
--- Super+Shift+Tab to cycle through workspaces
-hl.bind(secondMod .. " + tab", hl.dsp.focus({ workspace = "e+1" }))
-
+-- Alt+Shift+Tab or SUPER+Shift+Tab to search open windows
+hl.bind("ALT + SHIFT + tab", hl.dsp.exec_cmd("~/.local/bin/wofi-window-switch"))
+hl.bind(secondMod .. " + tab", hl.dsp.exec_cmd("~/.local/bin/wofi-window-switch"))
+-- Super+Tab to cycle through workspaces
+hl.bind(mainMod .. " + tab", hl.dsp.focus({ workspace = "e+1" }))
 -- Super+Shift+R to rename current workspace.
 hl.bind(secondMod .. " + R", hl.dsp.exec_cmd("~/.local/bin/wofi-rename-workspace"))
 

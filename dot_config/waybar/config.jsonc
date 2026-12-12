@@ -1,13 +1,18 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 42,
+  "height": 30,
+  "margin-top": 0,
+  "margin-bottom": 0,
+  "margin-left": 0,
+  "margin-right": 0,
 
   "modules-center": [
     "custom/control-center",
     "hyprland/workspaces",
     "clock",
     "hyprland/submap",
+    "battery",
     "custom/spotlight"
   ],
 
@@ -37,5 +42,18 @@
     "format": "󰍉",
     "tooltip-format": "Spotlight Search (Super + Space)",
     "on-click": "$HOME/.local/bin/wofi-spotlight"
+  },
+  "battery": {
+      "states": {
+        "good": 95,
+        "warning": 30,
+        "critical": 15
+      },
+      "format": "{icon} {capacity}%",
+      "format-charging": "󰂄 {capacity}%",
+      "format-plugged": " {capacity}%",
+      "format-alt": "{icon} {time}",
+      "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+      "tooltip-format": "{timeTo}\nHealth: {health}% • Power: {power}W"
+    },  
   }
-}
