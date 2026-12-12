@@ -36,8 +36,7 @@
   },
 
   "clock": {
-    "format": "{:%a %b %d  %I:%M %p}",
-    "tooltip-format": "<tt>{calendar}</tt>",
+    "format": "{:%R}",
     "on-click": "$HOME/.local/bin/wofi-spotlight"
   },
 
@@ -52,12 +51,12 @@
         "warning": 30,
         "critical": 15
       },
-      "format": "{icon} {capacity}%",
-      "format-charging": "󰂄 {capacity}%",
-      "format-plugged": " {capacity}%",
+      "format": "{icon}",
+      "format-charging": "",
+      "format-plugged": "",
       "format-alt": "{icon} {time}",
-      "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
-      "tooltip-format": "{timeTo}\nHealth: {health}% • Power: {power}W"
+      "format-icons": ["", "", "", "", ""],
+      "tooltip-format": "Capacity:{capacity}%\n{timeTo}"
     },  
    "custom/connectivity": {
       "exec": "$HOME/.local/bin/waybar-connectivity",
