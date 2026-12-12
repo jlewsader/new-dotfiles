@@ -126,7 +126,7 @@ hl.config({
 		-- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
 		allow_tearing = false,
 
-		layout = "scrolling",
+		layout = "master",
 	},
 
 	decoration = {
@@ -213,14 +213,19 @@ hl.config({
 -- See https://wiki.hypr.land/Configuring/Layouts/Master-Layout/ for more
 hl.config({
 	master = {
-		new_status = "master",
+		new_status = "slave",
+		mfact = 0.55,
 	},
 })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/ for more
 hl.config({
 	scrolling = {
-		fullscreen_on_one_column = true,
+		fullscreen_on_one_column = false,
+		column_width = 1.0,
+		explicit_column_widths = "0.5, 0.667, 1.0",
+		focus_fit_method = 1, -- fit column cleanly into view
+		wrap_focus = true,
 	},
 })
 
