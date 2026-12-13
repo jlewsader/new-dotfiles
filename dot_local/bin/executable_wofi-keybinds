@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+KEYBINDS_FILE="${HOME}/.config/hypr/conf/keybinds.lua"
+
+CMD=$(
+  python3 - "$KEYBINDS_FILE" <<'PY'
+import os, re, subprocess, sys
+
+path = sys.argv[1]
+home = os.path.expanduser("~")
+
+with open(path, "r") as f:
+    text = f.read()
+
+# Resolve simple local string variables defined at the top of keybinds.lua
+vars_map = {"home": home}
+for m in re.finditer(r'^local\s+([A-Za-z_]\w*)\s*=\s*(.+)$', text, re.M):
+    name, expr = m.group(1), m.group(2).strip()
+    if name in ("mainMod", "secondMod"):
+        continue
+    val = expr.replace('home .. "', f'"{home}')
+    for k, v in vars_map.items():
+        val = re.sub(rf'\b{k}\b\s*\.\.\s*"', f'"{v}', val)
+    val = val.strip().strip('"').replace("~", home)
+    vars_map[name] = val
+
+def resolve_arg(arg: str) -> str:
+    arg = arg.strip()
+    if arg in vars_map:
+        return vars_map[arg]
+    arg = re.sub(r'\bhome\b\s*\.\.\s*"', f'"{home}', arg)
+    if (arg.startswith('"') and arg.endswith('"')) or (arg.startswith("'") and arg.endswith("'")):
+        return arg[1:-1].replace("~", home)
+    return arg
+
+def action_to_dispatch(action: str) -> str:
+    action = action.strip()
+    if action.startswith("hl.dsp.exec_cmd(") and action.endswith(")"):
+        inner = resolve_arg(action[len("hl.dsp.exec_cmd("):-1])
+        return f"hyprctl dispatch exec {repr(inner)}"
+    if action == "hl.dsp.window.close()":
+        return "hyprctl dispatch killactive"
+    if action == "hl.dsp.focus({ last = true })":
+        return "hyprctl dispatch focuscurrentorlast"
+    if 'workspace = "e+1"' in action:
+        return "hyprctl dispatch workspace e+1"
+    if 'mode = "fullscreen"' in action:
+        return "hyprctl dispatch fullscreen 0"
+    if 'mode = "maximized"' in action:
+        return "hyprctl dispatch fullscreen 1"
+    if 'toggle_special("magic")' in action:
+        return "hyprctl dispatch togglespecialworkspace magic"
+    if 'move({ workspace = "special:magic" })' in action:
+        return "hyprctl dispatch movetoworkspace special:magic"
+    m_dir = re.match(r'^hl\.dsp\.focus\(\{\s*direction\s*=\s*"(\w+)"\s*\}\)$', action)
+    if m_dir:
+        return f"hyprctl dispatch movefocus {m_dir.group(1)[0]}"
+    m_mv = re.match(r'^hl\.dsp\.window\.move\(\{\s*direction\s*=\s*"(\w+)"\s*\}\)$', action)
+    if m_mv:
+        return f"hyprctl dispatch movewindow {m_mv.group(1)[0]}"
+    return ""
+
+entries = []
+section = "General"
+
+for raw_line in text.splitlines():
+    line = raw_line.strip()
+    if line.startswith("-- ") and not line.startswith("---"):
+        header = line[3:].strip(" -")
+        if header and len(header) < 35 and not any(c in header for c in "()="):
+            section = header
+        continue
+
+    m = re.match(r'^hl\.bind\(\s*(.+?)\s*,\s*(.+?)\)\s*(?:--\s*(.+))?$', line)
+    if not m:
+        continue
+
+    combo_expr, action_expr, desc = m.group(1), m.group(2), m.group(3)
+    if not desc:
+        continue
+
+    combo = (
+        combo_expr.replace('mainMod .. "', "SUPER")
+        .replace('secondMod .. "', "SUPER + SHIFT")
+        .replace('"', "")
+        .strip()
+    )
+    dispatch_cmd = action_to_dispatch(action_expr)
+    display = f"[{section}]  {combo:<26}  →  {desc.strip()}"
+    entries.append((display, dispatch_cmd))
+
+entries.extend([
+    ("[Workspaces]  SUPER + [1-9, 0]           →  Switch to workspace 1–10", ""),
+    ("[Workspaces]  SUPER + SHIFT + [1-9, 0]   →  Move active window to workspace 1–10", ""),
+    ("[Focus]  SUPER + H / J / K / L (or Arrows)  →  Focus window left / down / up / right", ""),
+    ("[Move Window]  SUPER + SHIFT + H / J / K / L  →  Move window left / down / up / right", ""),
+    ("[Resize Submap]  SUPER + R → H/J/K/L (Esc to exit)  →  Enter resize submap", "hyprctl dispatch submap resize"),
+])
+
+lookup = dict(entries)
+menu_input = "\n".join(label for label, _ in entries)
+
+proc = subprocess.run(
+    ["wofi", "--dmenu", "-i", "-p", "Keybinds", "--width", "700", "--height", "480"],
+    input=menu_input,
+    text=True,
+    capture_output=True,
+)
+
+choice = proc.stdout.strip()
+if choice and choice in lookup and lookup[choice]:
+    print(lookup[choice])
+PY
+)
+
+if [ -n "$CMD" ]; then
+  sleep 0.1
+  eval "$CMD" >/dev/null 2>&1 &
+fi

@@ -24,6 +24,7 @@
 
   "hyprland/workspaces": {
     "format": "{name}",
+    "tooltip": false,
     "on-click": "activate",
     "scroll-speed": 1,
     "all-outputs": false,
