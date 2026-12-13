@@ -16,17 +16,12 @@ window#waybar {
 }
 
 .modules-center {
-  background-color: rgba(17, 17, 27, 0.92);
+  background-color: #000000;
   border-top: none;
   border-radius: 0px 0px 18px 18px;
   margin: 0px;
   padding: 2px 10px;
-}
-
-.modules-center:hover {
-  background-color: rgba(17, 17, 27, 0.98);
-  border-color: rgba(255, 255, 255, 0.18);
-  padding: 3px 20px;
+  transition: background-color 0.25s ease;
 }
 
 .modules-left {
@@ -40,7 +35,7 @@ window#waybar {
 }
 
 #submap {
-  font-family: "SF Pro Display", "JetBrainsMono Nerd Font";
+  font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
   font-size: 12px;
   font-weight: 700;
   color: #11111b;
@@ -51,32 +46,27 @@ window#waybar {
 }
 
 /* Clock */
-#clock {
+#custom-clock {
   font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
   font-weight: 500;
   font-size: 20px;
   letter-spacing: 0.2px;
-  /* color: #f5f5f7; */
   padding: 2px 10px;
+  transition: color 0.2s ease;
 }
 
-/* Left & Right Buttons */
+/* Notch Icon Buttons (static padding, color highlight on hover) */
 #custom-control-center,
-#battery,
-#custom-spotlight {
-  /* color: @subtext3; */
-  /* background-color: rgba(255, 255, 255, 0.05); */
-  /* border-radius: 999px; */
-  padding: 2px 5px;
+#custom-spotlight,
+#battery {
+  font-size: 20px;
+  padding: 2px 6px;
   margin: 1px 2px;
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.2s ease;
 }
 
-#custom-control-center:hover,
-#custom-spotlight:hover {
-  /* background-color: rgba(255, 255, 255, 0.14); */
-  /* color: #ffffff; */
-  padding: 2px 13px;
+window#waybar box:hover > #custom-control-center {
+  color: @sky;
 }
 
 #custom-connectivity {
@@ -86,6 +76,12 @@ window#waybar {
   min-height: 20px;
   padding: 1px 9px;
   margin: 1px 2px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+window#waybar box:hover > #custom-connectivity {
+  background-color: alpha(@surface2, 0.7);
+  color: @blue;
 }
 
 #custom-connectivity.tailscale.kdeconnect {
@@ -93,11 +89,12 @@ window#waybar {
 }
 
 #workspaces {
-  background-color: rgba(17, 17, 27, 0.92);
+  background-color: #000000;
   border-top: none;
-  border-radius: 0px 0px 16px 16px;
-  padding: 2px 6px;
-  margin-left: 12px;
+  border-radius: 0px 0px 18px 18px;
+  margin: 0px;
+  padding: 2px 10px;
+  transition: background-color 0.25s ease;
 }
 
 #workspaces button {
@@ -108,9 +105,9 @@ window#waybar {
   background-color: alpha(@surface1, 0.45);
   border: none;
   border-radius: 999px;
-  min-width: 22px;
-  min-height: 22px;
-  padding: 0px 8px;
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0px 6px;
   margin: 2px 2px;
   transition: background-color 550ms ease-in-out, color 350ms ease-in-out;
 }
@@ -122,12 +119,36 @@ window#waybar {
 
 #workspaces button.active {
   color: @crust;
-  background-color: @blue;
+  background-color: @sky;
   font-weight: 700;
-  padding: 0px 11px;
+  /* padding: 0px 11px; */
 }
 
 #workspaces button.urgent {
   color: @crust;
   background-color: @red;
+}
+
+#battery.warning:not(.charging) {
+  color: @yellow;
+}
+
+#battery.critical:not(.charging) {
+  color: @red;
+}
+
+#battery.charging,
+#battery.plugged {
+  color: @green;
+}
+
+tooltip {
+  background-color: #000000;
+  border: 1px solid alpha(@surface1, 0.7);
+  border-radius: 14px;
+}
+
+tooltip label {
+  color: @text;
+  padding: 6px 10px;
 }
