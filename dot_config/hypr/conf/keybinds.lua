@@ -56,10 +56,26 @@ hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
+
 hl.bind("ALT + tab", hl.dsp.focus({ last = true }))
 hl.bind("ALT + SHIFT + tab", hl.dsp.exec_cmd("~/.local/bin/wofi-window-switch"))
-hl.bind(secondMod .. " + tab", hl.dsp.exec_cmd("~/.local/bin/wofi-window-switch"))
-hl.bind(mainMod .. " + tab", hl.dsp.focus({ workspace = "e+1" }))
+
+hl.bind(mainMod .. " + tab", function()
+	local ws = hl.get_active_workspace()
+	local current_id = (ws and ws.id) or 1
+	if current_id >= 1 and current_id < 5 then
+		hl.dispatch(hl.dsp.focus({ workspace = current_id + 1 }))
+	end
+end) -- Cycle workspaces 1–5 (stops at 5)
+
+hl.bind(secondMod .. " + tab", function()
+	local ws = hl.get_active_workspace()
+	local current_id = (ws and ws.id) or 1
+	if current_id > 1 and current_id <= 5 then
+		hl.dispatch(hl.dsp.focus({ workspace = current_id - 1 }))
+	end
+end) -- Cycle backward workspaces 5–1 (stops at 1)
+
 hl.bind(secondMod .. " + R", hl.dsp.exec_cmd("~/.local/bin/wofi-rename-workspace"))
 
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))

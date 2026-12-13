@@ -23,20 +23,19 @@
     "hyprland/submap"
   ],
 
-  "hyprland/workspaces": {
+"hyprland/workspaces": {
     "format": "{name}",
-    "tooltip": false,
     "on-click": "activate",
-    "scroll-speed": 1,
-    "all-outputs": false,
-    "show-special": false,
-    "sort-by": "id",
+    "sort-by-number": true,
+    "persistent-workspaces": {
+      "*": [1, 2, 3, 4, 5]
+    },
+    "tooltip": false
   },
 
-"hyprland/windowcount": {
-    "format": " {}",
+  "hyprland/windowcount": {
+    "format": "󱂬 {}",
     "format-empty": "",
-    "separate-outputs": true
   },
 
   "hyprland/submap": {
