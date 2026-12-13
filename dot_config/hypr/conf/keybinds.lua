@@ -1,10 +1,7 @@
 -- Programs
 local terminal = "kitty"
 local fileManager = terminal .. " -e yazi"
-local launcher = "wofi --show drun"
 local runner = "wofi --show run"
-local calc = "wofi-calc"
-local ai = "~/.local/bin/wofi-ai"
 local browser = "firefox"
 local editor = terminal .. " -e nvim"
 
@@ -39,16 +36,14 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(editor))
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(home .. "/.local/bin/wofi-spotlight"))
 hl.bind("XF86Search", hl.dsp.exec_cmd(home .. "/.local/bin/wofi-spotlight"))
 hl.bind(secondMod .. " + Space", hl.dsp.exec_cmd(runner))
-hl.bind(mainMod .. " + equal", hl.dsp.exec_cmd(calc))
-hl.bind(secondMod .. " + A", hl.dsp.exec_cmd(ai))
 
 -- Window & Layout Toggles
 hl.bind(secondMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }))
 
-local layouts = { "dwindle", "master", "scrolling" }
+-- Layout Toggle
+local layouts = { "master", "scrolling" }
 local current_layout_idx = 1
-
 hl.bind(mainMod .. " + Backslash", function()
 	current_layout_idx = (current_layout_idx % #layouts) + 1
 	local next_layout = layouts[current_layout_idx]
@@ -99,12 +94,9 @@ end
 
 hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(secondMod .. " + S", hl.dsp.window.move({ workspace = "special:magic" }))
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
--- Mouse Drag & Resize
+-- Mouse Drag
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Multimedia & Hardware Keys
 hl.bind(
@@ -148,3 +140,10 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+
+-- Auto-promote focused window to Master when in Master layout
+hl.on("window.active", function(w)
+	if w and hl.get_config("general.layout") == "master" then
+		hl.dispatch(hl.dsp.layout("swapwithmaster master ignoremaster"))
+	end
+end)

@@ -3,32 +3,35 @@ local colors = require("catppuccin-mocha")
 hl.config({
 	general = {
 		gaps_in = 5,
-		gaps_out = 5,
-		border_size = 1,
+		gaps_out = 10,
+		border_size = 0,
 		col = {
 			active_border = { colors = { colors.sky, colors.sapphire }, angle = 45 },
 			inactive_border = colors.base,
 		},
 		resize_on_border = false,
 		allow_tearing = false,
-		layout = "master",
+		layout = "scrolling",
 	},
 
 	decoration = {
 		rounding = 10,
 		rounding_power = 2,
 		active_opacity = 1.0,
-		inactive_opacity = 0.80,
+		inactive_opacity = 0.70,
 		shadow = {
 			enabled = true,
-			range = 4,
+			range = 24,
 			render_power = 3,
-			color = 0x99181825,
+			color = 0xee11111b,
+			color_inactive = 0x9911111b,
+			offset = { 0, 4 },
+			scale = 1.0,
 		},
 		blur = {
 			enabled = true,
 			size = 3,
-			passes = 1,
+			passes = 4,
 			vibrancy = 0.1696,
 		},
 	},
@@ -51,7 +54,7 @@ hl.config({
 
 	master = {
 		orientation = "center",
-		new_status = "slave",
+		new_status = "master",
 		mfact = 0.65,
 		new_on_top = true,
 		slave_count_for_center_master = 3,
@@ -59,9 +62,9 @@ hl.config({
 
 	scrolling = {
 		fullscreen_on_one_column = true,
-		column_width = 1.0,
-		explicit_column_widths = "0.5, 0.667, 1.0",
-		focus_fit_method = 1,
+		column_width = 0.99,
+		-- explicit_column_widths = "0.5, 0.667, 0.85, 1.0",
+		focus_fit_method = 0,
 		wrap_focus = true,
 	},
 
@@ -70,7 +73,7 @@ hl.config({
 		disable_hyprland_logo = true,
 		disable_splash_rendering = true,
 		focus_on_activate = true,
-		font_family = "SF Pro",
+		font_family = "SF Pro Display",
 	},
 
 	cursor = {
