@@ -41,16 +41,6 @@ hl.bind(secondMod .. " + Space", hl.dsp.exec_cmd(runner))
 hl.bind(secondMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }))
 
--- Layout Toggle
-local layouts = { "master", "scrolling" }
-local current_layout_idx = 1
-hl.bind(mainMod .. " + Backslash", function()
-	current_layout_idx = (current_layout_idx % #layouts) + 1
-	local next_layout = layouts[current_layout_idx]
-	hl.config({ general = { layout = next_layout } })
-	hl.exec_cmd(string.format('notify-send "Hyprland Layout" "Switched to %s"', next_layout))
-end)
-
 -- Focus & Movement
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
@@ -157,9 +147,16 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
--- Auto-promote focused window to Master when in Master layout
-hl.on("window.active", function(w)
-	if w and hl.get_config("general.layout") == "master" then
-		hl.dispatch(hl.dsp.layout("swapwithmaster master ignoremaster"))
-	end
-end)
+-- Layout toggle (Scrolling <-> Master)
+local layouts = { "scrolling", "master" }
+local current_layout_idx = 1
+
+hl.bind(mainMod .. " + Backslash", function()
+	current_layout_idx = (current_layout_idx % #layouts) + 1
+	local next_layout = layouts[current_layout_idx]
+	hl.config({ general = { layout = next_layout } })
+	hl.exec_cmd(string.format('notify-send -t 1500 "Hyprland Layout" "Switched to %s"', next_layout))
+end) -- Toggle Scrolling / Master layout
+
+-- Promote active window to Master
+hl.bind(secondMod .. " + Return", hl.dsp.layout("swapwithmaster master")) -- Promote active window to master
