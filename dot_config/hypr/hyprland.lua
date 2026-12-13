@@ -355,9 +355,9 @@ hl.bind(mainMod .. " + equal", hl.dsp.exec_cmd(calc))
 hl.bind(secondMod .. " + A", hl.dsp.exec_cmd(ai))
 
 -- Window toggles
-hl.bind(secondMod .. " + T", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(secondMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
-hl.bind(mainMod .. " + F11", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+-- hl.bind(secondMod .. " + T", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(secondMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
@@ -367,11 +367,14 @@ hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 
 -- Alt+Tab to bounce between the last focused window
 hl.bind("ALT + tab", hl.dsp.focus({ last = true }))
+
 -- Alt+Shift+Tab or SUPER+Shift+Tab to search open windows
 hl.bind("ALT + SHIFT + tab", hl.dsp.exec_cmd("~/.local/bin/wofi-window-switch"))
 hl.bind(secondMod .. " + tab", hl.dsp.exec_cmd("~/.local/bin/wofi-window-switch"))
+
 -- Super+Tab to cycle through workspaces
 hl.bind(mainMod .. " + tab", hl.dsp.focus({ workspace = "e+1" }))
+
 -- Super+Shift+R to rename current workspace.
 hl.bind(secondMod .. " + R", hl.dsp.exec_cmd("~/.local/bin/wofi-rename-workspace"))
 

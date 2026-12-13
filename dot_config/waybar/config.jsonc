@@ -12,12 +12,13 @@
   ],
 
   "modules-center": [
-    "custom/spotlight",
+    "custom/control-center",
     "clock",
-    "hyprland/submap",
-    "custom/connectivity",
-    "battery",
-    "custom/control-center"
+    "battery"
+  ],
+
+  "modules-right": [
+    "hyprland/submap"
   ],
 
   "hyprland/workspaces": {
@@ -32,6 +33,12 @@
     // }
   },  
 
+  
+  "hyprland/submap": {
+    "format": "󰩨 ",
+    "tooltip": false
+  },
+
   "custom/control-center": {
     "format": "󰒓",
     "tooltip-format": "Quick Controls (Wi-Fi / Audio / Tailscale)",
@@ -40,6 +47,7 @@
 
   "clock": {
     "format": "{:%R}",
+    "tooltip": false,
     "on-click": "$HOME/.local/bin/wofi-spotlight"
   },
 
