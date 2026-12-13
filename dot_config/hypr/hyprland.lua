@@ -14,6 +14,8 @@
 -- Create your files separately and then require them like this:
 -- require("myColors")
 
+local home = os.getenv("HOME")
+
 ------------------
 ---- MONITORS ----
 ------------------
@@ -444,10 +446,8 @@ hl.bind(mainMod .. " + Backslash", function()
 	hl.exec_cmd(string.format('notify-send "Hyprland Layout" "Switched to %s"', next_layout))
 end)
 
--- Print screen Screenshots
-hl.bind("print", hl.dsp.exec_cmd("grim ~/Pictures/Screenshots/screenshot_$(date +'%Y-%m-%d_%H-%M-%S').png"))
-hl.bind(mainMod .. " + print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'))
-hl.bind(secondMod .. " + print", hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'))
+-- Screenshot
+hl.bind("Print", hl.dsp.exec_cmd(home .. "/.local/bin/rishot"))
 
 -- SUPER + M to toggle screen mirroring.
 hl.bind(secondMod .. " + M", hl.dsp.exec_cmd("~/.local/bin/hypr-mirror-toggle"))
