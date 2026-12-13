@@ -58,8 +58,9 @@ local editor = terminal .. " -e nvim"
 --
 hl.on("hyprland.start", function()
 	hl.exec_cmd("waybar")
-	hl.exec_once("swayosd-server")
-	hl.exec_once("eww daemon")
+	hl.exec_cmd("swayosd-server")
+	hl.exec_cmd("eww daemon")
+	hl.exec_cmd("~/.local/bin/waybar-ws-autohide")
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
 	hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 20")
 	hl.exec_cmd("hyprpaper")

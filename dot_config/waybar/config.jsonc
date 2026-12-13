@@ -7,14 +7,17 @@
   "margin-left": 0,
   "margin-right": 0,
 
+  "modules-left": [
+    "hyprland/workspaces"
+  ],
+
   "modules-center": [
-    "custom/control-center",
-    "hyprland/workspaces",
+    "custom/spotlight",
     "clock",
     "hyprland/submap",
     "custom/connectivity",
     "battery",
-    "custom/spotlight"
+    "custom/control-center"
   ],
 
   "hyprland/workspaces": {
@@ -24,9 +27,9 @@
     "all-outputs": false,
     "show-special": false,
     "sort-by": "id",
-    "persistent-workspaces": {
-      "*": 5
-    }
+    // "persistent-workspaces": {
+    //   "*": 5
+    // }
   },  
 
   "custom/control-center": {
@@ -45,6 +48,7 @@
     "tooltip-format": "Spotlight Search (Super + Space)",
     "on-click": "$HOME/.local/bin/wofi-spotlight"
   },
+
   "battery": {
       "states": {
         "good": 95,
@@ -58,6 +62,7 @@
       "format-icons": ["", "", "", "", ""],
       "tooltip-format": "Capacity:{capacity}%\n{timeTo}"
     },  
+
    "custom/connectivity": {
       "exec": "$HOME/.local/bin/waybar-connectivity",
       "return-type": "json",

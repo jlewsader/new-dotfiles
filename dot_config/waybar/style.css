@@ -1,11 +1,10 @@
 @import "mocha.css";
+@import "ws-vis.css";
 
 * {
   font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
   font-size: 13px;
   font-weight: 500;
-  box-shadow: none;
-  text-shadow: none;
 }
 
 /* Transparent top bar so the Dynamic Island floats cleanly */
@@ -13,22 +12,28 @@ window#waybar {
   background-color: transparent;
   color: @text;
   border: none;
+  margin: 0px;
+  padding: 0px;
 }
 
-/* The Dynamic Island Pill */
 .modules-center {
-  background-color: rgba(11, 11, 16, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 999px;
-  padding: 3px 10px;
-  margin: 6px 0px;
-  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: rgba(17, 17, 27, 0.92);
+  border: 1px solid rgba(137, 180, 250, 0.25);
+  border-top: none;
+  border-radius: 0px 0px 18px 18px;
+  margin: 0px;
+  padding: 2px 10px;
 }
 
 .modules-center:hover {
   background-color: rgba(17, 17, 27, 0.98);
   border-color: rgba(255, 255, 255, 0.18);
   padding: 3px 20px;
+}
+
+.modules-left {
+  background: transparent;
+  margin-left: 12px;
 }
 
 /* Clock inside the Island */
@@ -73,9 +78,11 @@ window#waybar {
 }
 
 #workspaces {
-  background: transparent;
-  margin: 0px 4px;
-  padding: 0px;
+  background-color: rgba(17, 17, 27, 0.92);
+  border-top: none;
+  border-radius: 0px 0px 16px 16px;
+  padding: 2px 6px;
+  margin-left: 12px;
 }
 
 #workspaces button {
