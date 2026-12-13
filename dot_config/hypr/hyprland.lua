@@ -221,22 +221,28 @@ hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" 
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({
 	dwindle = {
+		force_split = 2,
 		preserve_split = true,
+		smart_split = true,
+		smart_resizing = true,
 	},
 })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Master-Layout/ for more
 hl.config({
 	master = {
+		orientation = "center",
 		new_status = "slave",
-		mfact = 0.55,
+		mfact = 0.65,
+		new_on_top = true,
+		slave_count_for_center_master = 3,
 	},
 })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/ for more
 hl.config({
 	scrolling = {
-		fullscreen_on_one_column = false,
+		fullscreen_on_one_column = true,
 		column_width = 1.0,
 		explicit_column_widths = "0.5, 0.667, 1.0",
 		focus_fit_method = 1, -- fit column cleanly into view
