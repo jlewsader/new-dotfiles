@@ -481,6 +481,9 @@ hl.bind(
 	{ locked = true, repeating = true }
 )
 
+-- Search
+hl.bind("XF86Search", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/wofi-spotlight"))
+
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })

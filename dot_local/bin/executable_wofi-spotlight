@@ -1,2 +1,164 @@
 #!/usr/bin/env bash
-pkill wofi 2>/dev/null || wofi --show drun -p "Spotlight Search"
+set -euo pipefail
+
+# Toggle closed if already open
+if pkill -x wofi 2>/dev/null; then
+  exit 0
+fi
+
+OLLAMA_URL="${OLLAMA_HOST:-http://192.168.1.248:11434}"
+OLLAMA_MODEL="llama3:latest"
+CACHE_FILE="/tmp/wofi-spotlight-apps-${UID}.tsv"
+
+# Build clean "img:<icon>:text:<Name>" lines for Wofi and save "Name\tdesktop-id" lookup
+display_list=$(
+  python3 - "$CACHE_FILE" <<'PY'
+import configparser, glob, os, sys
+
+cache_path = sys.argv[1]
+dirs = [
+    os.path.expanduser("~/.local/share/applications"),
+    "/usr/local/share/applications",
+    "/usr/share/applications",
+]
+
+seen_ids = set()
+seen_names = set()
+entries = []
+
+for d in dirs:
+    for path in glob.glob(os.path.join(d, "*.desktop")):
+        desktop_id = os.path.basename(path)
+        if desktop_id in seen_ids:
+            continue
+        seen_ids.add(desktop_id)
+
+        cp = configparser.ConfigParser(interpolation=None)
+        try:
+            cp.read(path, encoding="utf-8")
+        except Exception:
+            continue
+
+        if "Desktop Entry" not in cp:
+            continue
+        sec = cp["Desktop Entry"]
+
+        if sec.get("Type") != "Application":
+            continue
+        if sec.getboolean("NoDisplay", fallback=False) or sec.getboolean("Hidden", fallback=False):
+            continue
+
+        name = sec.get("Name", "").strip()
+        if not name:
+            continue
+
+        # Disambiguate rare duplicate display names
+        display_name = name
+        if display_name.lower() in seen_names:
+            display_name = f"{name} ({desktop_id[:-8]})"
+        seen_names.add(display_name.lower())
+
+        icon = sec.get("Icon", "application-x-executable").strip()
+        entries.append((display_name.lower(), display_name, desktop_id, icon))
+
+entries.sort(key=lambda x: x[0])
+
+with open(cache_path, "w", encoding="utf-8") as f:
+    for _, display_name, desktop_id, _ in entries:
+        f.write(f"{display_name}\t{desktop_id}\n")
+
+for _, display_name, _, icon in entries:
+    print(f"img:{icon}:text:{display_name}")
+PY
+)
+
+selection=$(printf '%s\n' "$display_list" | wofi --dmenu \
+  --location top \
+  --yoffset 36 \
+  --width 540 \
+  --lines 8 \
+  --allow-images \
+  --insensitive \
+  --matching fuzzy \
+  --parse-search \
+  --prompt "Spotlight  (= math  |  ! cmd  |  ? AI)" \
+  2>/dev/null || true)
+
+[ -z "${selection:-}" ] && exit 0
+
+# Strip Wofi's "img:...:text:" prefix if present
+clean_sel="${selection#*:text:}"
+
+# 1. Check if the selection matches an installed application in the lookup cache
+desktop_id=$(awk -F'\t' -v target="$clean_sel" '$1 == target { print $2; exit }' "$CACHE_FILE" 2>/dev/null || true)
+if [ -n "$desktop_id" ]; then
+  gtk-launch "${desktop_id%.desktop}" >/dev/null 2>&1 &
+  exit 0
+fi
+
+# 2. Otherwise, route custom Spotlight prefixes
+case "$clean_sel" in
+# Inline Math (= 24 * 16.5 or = 15 km to miles)
+=*)
+  expr="${clean_sel#=}"
+  expr="${expr#"${expr%%[![:space:]]*}"}"
+  [ -z "$expr" ] && exit 0
+
+  if command -v qalc >/dev/null 2>&1; then
+    result=$(qalc -t "$expr" 2>/dev/null || echo "Invalid expression")
+  else
+    result=$(python3 -c "import math; print(eval('''$expr''', {'__builtins__': None}, vars(math)))" 2>/dev/null || echo "Invalid expression")
+  fi
+
+  printf '%s' "$result" | wl-copy
+  notify-send -a "Spotlight" "Math → Copied" "${expr} = ${result}"
+  ;;
+
+# Shell Command (! cmd)
+!*)
+  cmd="${clean_sel#!}"
+  cmd="${cmd#"${cmd%%[![:space:]]*}"}"
+  [ -z "$cmd" ] && exit 0
+  kitty --class kitty-float -e bash -lc "$cmd; echo; read -n 1 -s -r -p 'Press any key to close...'"
+  ;;
+
+# Local Ollama AI Query (? prompt)
+\?*)
+  prompt="${clean_sel#\?}"
+  prompt="${prompt#"${prompt%%[![:space:]]*}"}"
+  [ -z "$prompt" ] && exit 0
+
+  notify-send -a "Spotlight AI" "Asking ${OLLAMA_MODEL}..." "$prompt"
+
+  reply=$(curl -sS --max-time 30 "${OLLAMA_URL}/api/generate" \
+    -H "Content-Type: application/json" \
+    -d "$(jq -nc --arg model "$OLLAMA_MODEL" --arg prompt "$prompt" \
+      '{model: $model, prompt: $prompt, stream: false}')" |
+    jq -r '.response // "No response from Ollama"' 2>/dev/null || echo "Ollama unreachable")
+
+  printf '%s' "$reply" | wl-copy
+  printf '%s\n' "$reply" | fold -s -w 72 | wofi --dmenu \
+    --location top \
+    --yoffset 36 \
+    --width 580 \
+    --lines 14 \
+    --prompt "AI Answer (Copied to Clipboard)" >/dev/null || true
+  ;;
+
+# Web Search (g query)
+g\ *)
+  query="${clean_sel#g }"
+  encoded=$(python3 -c "import urllib.parse, sys; print(urllib.parse.quote(sys.argv[1]))" "$query")
+  xdg-open "https://duckduckgo.com/?q=${encoded}" >/dev/null 2>&1 &
+  ;;
+
+# Plain text fallback (launch binary if it exists, otherwise web search)
+*)
+  if command -v "$clean_sel" >/dev/null 2>&1; then
+    "$clean_sel" >/dev/null 2>&1 &
+  else
+    encoded=$(python3 -c "import urllib.parse, sys; print(urllib.parse.quote(sys.argv[1]))" "$clean_sel")
+    xdg-open "https://duckduckgo.com/?q=${encoded}" >/dev/null 2>&1 &
+  fi
+  ;;
+esac
