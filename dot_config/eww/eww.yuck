@@ -8,6 +8,8 @@
 (defpoll dnd_on  :interval "1s" `~/.config/eww/scripts/cc-info dnd-state`)
 (deflisten vol_val :initial "50" `~/.config/eww/scripts/cc-info vol-listen`)
 (defpoll bri_val :interval "2s" `~/.config/eww/scripts/cc-info bri-get`)
+(defpoll is-recording :interval "1s"
+  "pgrep -x wf-recorder >/dev/null && echo 'true' || echo 'false'")
 
 ;; --- Reusable Squircle Tile ---
 (defwidget cc-tile [icon title sub active onclick]
@@ -82,17 +84,20 @@
         :value bri_val
         :onchange "~/.config/eww/scripts/cc-info bri-set {}"))
 
-    ;; Bottom Quick Action Row
+;; Bottom Quick Action Row
     (box :class "cc-actions" :orientation "h" :spacing 10
       (button :class "cc-action-btn"
         :onclick "eww close control-center control-center-closer && kdeconnect-app &"
-        "  KDE Connect")
+        "")
       (button :class "cc-action-btn"
-        :onclick "eww close control-center control-center-closer && sleep 0.2 && grim -g \"$(slurp)\" - | wl-copy"
-        "󰹑  Screenshot")
+        :onclick "eww close control-center control-center-closer && (sleep 0.25 && $HOME/.local/bin/rishot) >/dev/null 2>&1 &"
+        "󰹑")
+      (button :class "cc-action-btn ${is-recording == 'true' ? 'recording' : ''}"
+        :onclick "eww close control-center control-center-closer && (sleep 0.25 && $HOME/.local/bin/screen-record full) >/dev/null 2>&1 &"
+        "${is-recording == 'true' ? '' : ''}")
       (button :class "cc-action-btn"
         :onclick "eww close control-center control-center-closer && pavucontrol &"
-        "󰓃  Mixer"))))
+        "󰓃"))))
 
 ;; --- Transparent Full-Screen Click-Away Closer ---
 (defwindow control-center-closer

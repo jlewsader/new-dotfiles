@@ -1,10 +1,10 @@
 * {
   all: unset;
-  font-family: "SF Pro Display", "JetBrainsMono Nerd Font";
+  font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
 }
 
 .cc-shell {
-  background-color: rgba(17, 17, 27, 0.90);
+  background-color: rgba(17, 17, 27, 1);
   border-radius: 24px;
   padding: 16px;
   color: #cdd6f4;
@@ -113,4 +113,10 @@
 
 .cc-closer {
   background-color: transparent;
+}
+
+.cc-action-btn.recording {
+  background-color: #f38ba8;
+  color: #11111b;
+  font-weight: 700;
 }

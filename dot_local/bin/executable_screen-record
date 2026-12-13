@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+OUT_DIR="${HOME}/Videos/Recordings"
+mkdir -p "$OUT_DIR"
+
+# If already recording, stop gracefully and wait for exit before updating Waybar
+if pgrep -x wf-recorder >/dev/null; then
+  pkill -INT -x wf-recorder
+  while pgrep -x wf-recorder >/dev/null; do
+    sleep 0.1
+  done
+  pkill -RTMIN+9 waybar || true
+  notify-send -a "Screen Recorder" "Recording Saved" "Saved to ${OUT_DIR}"
+  exit 0
+fi
+
+MODE="${1:-region}"
+FILE="${OUT_DIR}/recording-$(date +'%Y-%m-%d_%H-%M-%S').mp4"
+
+# Grab default PipeWire monitor source for desktop audio (optional)
+AUDIO_SRC="$(pactl get-default-sink 2>/dev/null).monitor"
+AUDIO_ARGS=()
+if pactl list short sources 2>/dev/null | grep -q "${AUDIO_SRC}"; then
+  AUDIO_ARGS=(--audio="$AUDIO_SRC")
+fi
+
+if [ "$MODE" = "full" ]; then
+  notify-send -a "Screen Recorder" "Recording Full Screen" "Press keybind again to stop"
+  wf-recorder "${AUDIO_ARGS[@]}" -f "$FILE" >/dev/null 2>&1 &
+else
+  GEOM=$(slurp 2>/dev/null) || exit 0
+  notify-send -a "Screen Recorder" "Recording Region" "Press keybind again to stop"
+  wf-recorder -g "$GEOM" "${AUDIO_ARGS[@]}" -f "$FILE" >/dev/null 2>&1 &
+fi
+
+sleep 0.2
+pkill -RTMIN+9 waybar || true

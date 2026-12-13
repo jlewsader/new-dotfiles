@@ -18,6 +18,7 @@
   ],
 
   "modules-right": [
+    "custom/recorder",
     "hyprland/submap"
   ],
 
@@ -48,18 +49,27 @@
     "interval": 1
   },
 
-  "battery": {
-      "states": {
-        "good": 95,
-        "warning": 30,
-        "critical": 15
-      },
-      "format": "{icon}",
-      "format-charging": "",
-      "format-plugged": "",
-      "format-alt": "{icon}",
-      "format-icons": ["", "", "", "", ""],
-      "tooltip-format": "Capacity: {capacity}%\n{timeTo}",
-      // "on-click": "$HOME/.config/eww/scripts/toggle-cc"
+"battery": {
+    "states": {
+      "good": 95,
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "{icon}",
+    "format-charging": "",
+    "format-plugged": "",
+    "format-alt": "{icon}",
+    "format-icons": ["", "", "", "", ""],
+    "tooltip-format": "Capacity: {capacity}%\n{timeTo}",
+    // "on-click": "$HOME/.config/eww/scripts/toggle-cc"
   },  
+
+"custom/recorder": {
+    "exec": "pgrep -x wf-recorder >/dev/null && echo '{\"text\": \"󰑊 REC\", \"class\": \"recording\", \"tooltip\": \"Click to stop recording\"}' || echo '{\"text\": \"\", \"class\": \"idle\"}'",
+    "return-type": "json",
+    "signal": 9,
+    "interval": 1,
+    "on-click": "$HOME/.local/bin/screen-record"
+  },
 }
+
