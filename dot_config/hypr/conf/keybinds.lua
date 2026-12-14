@@ -147,16 +147,18 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
--- Layout toggle (Scrolling <-> Master)
-local layouts = { "scrolling", "master" }
-local current_layout_idx = 1
+hl.bind(mainMod .. " + Backslash", hl.dsp.exec_cmd("~/.local/bin/toggle-layout")) -- Toggle Scrolling / Master layout
 
-hl.bind(mainMod .. " + Backslash", function()
-	current_layout_idx = (current_layout_idx % #layouts) + 1
-	local next_layout = layouts[current_layout_idx]
-	hl.config({ general = { layout = next_layout } })
-	hl.exec_cmd(string.format('notify-send -t 1500 "Hyprland Layout" "Switched to %s"', next_layout))
-end) -- Toggle Scrolling / Master layout
+-- -- Layout toggle (Scrolling <-> Master)
+-- local layouts = { "scrolling", "master" }
+-- local current_layout_idx = 1
+--
+-- hl.bind(mainMod .. " + Backslash", function()
+-- 	current_layout_idx = (current_layout_idx % #layouts) + 1
+-- 	local next_layout = layouts[current_layout_idx]
+-- 	hl.config({ general = { layout = next_layout } })
+-- 	hl.exec_cmd(string.format('notify-send -t 1500 "Hyprland Layout" "Switched to %s"', next_layout))
+-- end) -- Toggle Scrolling / Master layout
 
 -- Promote active window to Master
 hl.bind(secondMod .. " + Return", hl.dsp.layout("swapwithmaster master")) -- Promote active window to master

@@ -35,7 +35,8 @@
 
   "hyprland/windowcount": {
     "format": "󱂬 {}",
-    "format-empty": "",
+    "format-empty": "󱂬 ",
+    "on-click": "~/.local/bin/toggle-layout"
   },
 
   "hyprland/submap": {

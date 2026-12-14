@@ -14,6 +14,14 @@ window#waybar {
   padding: 0px;
 }
 
+window.popup,
+window.popup decoration {
+  background-color: transparent;
+  background: none;
+  box-shadow: none;
+  border: none;
+}
+
 .modules-center {
   background-color: #000000;
   border-top: none;
@@ -67,7 +75,7 @@ window#waybar {
 }
 
 window#waybar box:hover > #custom-control-center {
-  color: @sky;
+  color: @rosewater;
 }
 
 #workspaces button,
@@ -127,14 +135,18 @@ window#waybar box:hover > #custom-control-center {
   border-left: 1px solid alpha(@surface1, 0.5);
 }
 
-#windowcount.empty {
-  opacity: 0;
-  padding: 0;
-  margin: 0;
-  border: none;
-  min-width: 0;
+#windowcount:hover {
+  color: @rosewater;
 }
 
+/* #windowcount.empty { */
+/*   opacity: 0; */
+/*   padding: 0; */
+/*   margin: 0; */
+/*   border: none; */
+/*   min-width: 0; */
+/* } */
+/**/
 #battery.warning:not(.charging) {
   color: @yellow;
 }
@@ -148,15 +160,29 @@ window#waybar box:hover > #custom-control-center {
   color: @green;
 }
 
-tooltip {
+tooltip,
+tooltip.background {
   background-color: #000000;
   border: 1px solid alpha(@surface1, 0.7);
   border-radius: 14px;
+  padding: 6px 10px;
 }
 
+tooltip decoration {
+  background: transparent;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 14px;
+}
+
+tooltip *,
 tooltip label {
+  background: transparent;
+  background-color: transparent;
   color: @text;
-  padding: 6px 10px;
+  font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
+  font-size: 14px;
 }
 
 #custom-recorder {
