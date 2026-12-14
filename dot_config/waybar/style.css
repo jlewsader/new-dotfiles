@@ -178,30 +178,13 @@ tooltip label {
   font-size: 14px;
 }
 
-#custom-recorder {
-  font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
-  font-size: 12px;
-  font-weight: 700;
-  color: #11111b;
-  background-color: @red;
-  border-radius: 999px;
-  padding: 2px 12px;
-  margin-top: 4px;
-}
-
-#custom-recorder.idle {
-  opacity: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-  background: transparent;
-}
-
+#custom-recorder,
+#custom-tailscale,
+#bluetooth,
 #custom-notifications {
   font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
   font-size: 13px;
   font-weight: 500;
-  color: @subtext0;
   background: transparent;
   border: none;
   border-radius: 0;
@@ -210,6 +193,40 @@ tooltip label {
   transition: color 0.2s ease;
 }
 
+/* Active Colors */
+#custom-recorder.recording {
+  color: @red;
+  font-weight: 700;
+}
+
+#custom-tailscale.connected {
+  color: @teal;
+}
+
+#bluetooth.connected {
+  color: @blue;
+}
+
+#custom-notifications {
+  color: @subtext0;
+}
+
+/* Hover States */
+#custom-recorder:hover,
+#custom-tailscale:hover,
+#bluetooth:hover,
 #custom-notifications:hover {
   color: @rosewater;
+}
+
+/* Collapse completely when inactive/disconnected */
+#custom-recorder.idle,
+#custom-tailscale.empty,
+#bluetooth.disabled,
+#bluetooth.off,
+#bluetooth.on {
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  opacity: 0;
 }
