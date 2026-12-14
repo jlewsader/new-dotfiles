@@ -15,6 +15,7 @@ local secondMod = "SUPER + SHIFT"
 -- Applications & Launchers
 -- ============================================================================
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal)) -- Open terminal (Kitty)
+hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("~/.local/bin/wofi-keybinds")) -- Open terminal (Kitty)
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser)) -- Open web browser (Firefox)
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(fileManager)) -- Open file manager (Yazi)
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(editor)) -- Open editor (Neovim)
@@ -28,7 +29,6 @@ hl.bind(secondMod .. " + Space", hl.dsp.exec_cmd(runner)) -- Open command runner
 hl.bind(mainMod .. " + Q", hl.dsp.window.close()) -- Close active window
 hl.bind(mainMod .. " + semicolon", hl.dsp.exec_cmd("~/.local/bin/toggle-layout")) -- Toggle Scrolling / Master layout
 hl.bind(mainMod .. " + M", hl.dsp.layout("swapwithmaster master")) -- Promote active window to Master
-hl.bind(secondMod .. " + Return", hl.dsp.layout("swapwithmaster master")) -- Promote active window to Master (alt)
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true }) -- Drag / move window with mouse
 
 -- ============================================================================

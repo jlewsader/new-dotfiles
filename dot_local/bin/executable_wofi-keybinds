@@ -3,118 +3,193 @@ set -euo pipefail
 
 KEYBINDS_FILE="${HOME}/.config/hypr/conf/keybinds.lua"
 
-CMD=$(
-  python3 - "$KEYBINDS_FILE" <<'PY'
-import os, re, subprocess, sys
+if [ ! -f "$KEYBINDS_FILE" ]; then
+  notify-send "Keybind Cheat Sheet" "Could not find $KEYBINDS_FILE"
+  exit 1
+fi
+
+python3 - "$KEYBINDS_FILE" <<'PY'
+import re
+import subprocess
+import sys
 
 path = sys.argv[1]
-home = os.path.expanduser("~")
+with open(path, "r", encoding="utf-8") as f:
+    content = f.read()
 
-with open(path, "r") as f:
-    text = f.read()
+lines = content.splitlines()
 
-# Resolve simple local string variables defined at the top of keybinds.lua
-vars_map = {"home": home}
-for m in re.finditer(r'^local\s+([A-Za-z_]\w*)\s*=\s*(.+)$', text, re.M):
-    name, expr = m.group(1), m.group(2).strip()
-    if name in ("mainMod", "secondMod"):
-        continue
-    val = expr.replace('home .. "', f'"{home}')
-    for k, v in vars_map.items():
-        val = re.sub(rf'\b{k}\b\s*\.\.\s*"', f'"{v}', val)
-    val = val.strip().strip('"').replace("~", home)
-    vars_map[name] = val
-
-def resolve_arg(arg: str) -> str:
-    arg = arg.strip()
-    if arg in vars_map:
-        return vars_map[arg]
-    arg = re.sub(r'\bhome\b\s*\.\.\s*"', f'"{home}', arg)
-    if (arg.startswith('"') and arg.endswith('"')) or (arg.startswith("'") and arg.endswith("'")):
-        return arg[1:-1].replace("~", home)
-    return arg
-
-def action_to_dispatch(action: str) -> str:
-    action = action.strip()
-    if action.startswith("hl.dsp.exec_cmd(") and action.endswith(")"):
-        inner = resolve_arg(action[len("hl.dsp.exec_cmd("):-1])
-        return f"hyprctl dispatch exec {repr(inner)}"
-    if action == "hl.dsp.window.close()":
-        return "hyprctl dispatch killactive"
-    if action == "hl.dsp.focus({ last = true })":
-        return "hyprctl dispatch focuscurrentorlast"
-    if 'workspace = "e+1"' in action:
-        return "hyprctl dispatch workspace e+1"
-    if 'mode = "fullscreen"' in action:
-        return "hyprctl dispatch fullscreen 0"
-    if 'mode = "maximized"' in action:
-        return "hyprctl dispatch fullscreen 1"
-    if 'toggle_special("magic")' in action:
-        return "hyprctl dispatch togglespecialworkspace magic"
-    if 'move({ workspace = "special:magic" })' in action:
-        return "hyprctl dispatch movetoworkspace special:magic"
-    m_dir = re.match(r'^hl\.dsp\.focus\(\{\s*direction\s*=\s*"(\w+)"\s*\}\)$', action)
-    if m_dir:
-        return f"hyprctl dispatch movefocus {m_dir.group(1)[0]}"
-    m_mv = re.match(r'^hl\.dsp\.window\.move\(\{\s*direction\s*=\s*"(\w+)"\s*\}\)$', action)
-    if m_mv:
-        return f"hyprctl dispatch movewindow {m_mv.group(1)[0]}"
-    return ""
-
-entries = []
-section = "General"
-
-for raw_line in text.splitlines():
-    line = raw_line.strip()
-    if line.startswith("-- ") and not line.startswith("---"):
-        header = line[3:].strip(" -")
-        if header and len(header) < 35 and not any(c in header for c in "()="):
-            section = header
-        continue
-
-    m = re.match(r'^hl\.bind\(\s*(.+?)\s*,\s*(.+?)\)\s*(?:--\s*(.+))?$', line)
+# Extract top-level local string variables (home, terminal, fileManager, runner, browser, editor)
+env_vars = {}
+for line in lines:
+    m = re.match(r'^\s*local\s+([A-Za-z_]\w*)\s*=\s*(.+)$', line)
     if not m:
         continue
+    name, expr = m.group(1), m.group(2).strip()
+    if expr == 'os.getenv("HOME")':
+        import os
+        env_vars[name] = os.path.expanduser("~")
+    elif expr.startswith('"') and expr.endswith('"'):
+        env_vars[name] = expr[1:-1]
+    elif ".." in expr:
+        parts = [p.strip() for p in expr.split("..")]
+        resolved = ""
+        ok = True
+        for p in parts:
+            if p.startswith('"') and p.endswith('"'):
+                resolved += p[1:-1]
+            elif p in env_vars:
+                resolved += env_vars[p]
+            else:
+                ok = False
+                break
+        if ok:
+            env_vars[name] = resolved
 
-    combo_expr, action_expr, desc = m.group(1), m.group(2), m.group(3)
-    if not desc:
+# Track category banners
+category = "General"
+line_categories = {}
+i = 0
+while i < len(lines):
+    if lines[i].startswith("-- ====") and i + 2 < len(lines) and lines[i + 2].startswith("-- ===="):
+        title = lines[i + 1].lstrip("- ").strip()
+        if not title.startswith("Variables"):
+            category = title
+        i += 3
         continue
+    line_categories[i] = category
+    i += 1
 
-    combo = (
-        combo_expr.replace('mainMod .. "', "SUPER")
-        .replace('secondMod .. "', "SUPER + SHIFT")
-        .replace('"', "")
-        .strip()
-    )
-    dispatch_cmd = action_to_dispatch(action_expr)
-    display = f"[{section}]  {combo:<26}  →  {desc.strip()}"
-    entries.append((display, dispatch_cmd))
+def format_key(raw_key: str) -> str:
+    k = raw_key
+    k = k.replace('secondMod .. "', "SUPER + SHIFT + ")
+    k = k.replace('mainMod .. "', "SUPER + ")
+    k = k.replace('" .. key', "1–0")
+    k = k.strip('" ')
+    k = re.sub(r"\s*\+\s*", " + ", k)
+    replacements = {
+        "semicolon": ";",
+        "slash": "/",
+        "Return": "Enter",
+        "escape": "Esc",
+        "Escape": "Esc",
+        "mouse:272": "Left-Click",
+        "tab": "Tab",
+        "left": "←",
+        "right": "→",
+        "up": "↑",
+        "down": "↓",
+    }
+    parts = [replacements.get(p, p) for p in k.split(" + ")]
+    return " + ".join(parts)
 
-entries.extend([
-    ("[Workspaces]  SUPER + [1-9, 0]           →  Switch to workspace 1–10", ""),
-    ("[Workspaces]  SUPER + SHIFT + [1-9, 0]   →  Move active window to workspace 1–10", ""),
-    ("[Focus]  SUPER + H / J / K / L (or Arrows)  →  Focus window left / down / up / right", ""),
-    ("[Move Window]  SUPER + SHIFT + H / J / K / L  →  Move window left / down / up / right", ""),
-    ("[Resize Submap]  SUPER + R → H/J/K/L (Esc to exit)  →  Enter resize submap", "hyprctl dispatch submap resize"),
-])
+def split_top_level_args(arg_str: str):
+    args = []
+    cur = []
+    depth = 0
+    in_str = None
+    esc = False
+    for ch in arg_str:
+        if esc:
+            cur.append(ch)
+            esc = False
+            continue
+        if ch == "\\" and in_str:
+            cur.append(ch)
+            esc = True
+            continue
+        if in_str:
+            cur.append(ch)
+            if ch == in_str:
+                in_str = None
+            continue
+        if ch in ('"', "'"):
+            in_str = ch
+            cur.append(ch)
+        elif ch in ("(", "{", "["):
+            depth += 1
+            cur.append(ch)
+        elif ch in (")", "}", "]"):
+            depth -= 1
+            cur.append(ch)
+        elif ch == "," and depth == 0:
+            args.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    if cur:
+        args.append("".join(cur).strip())
+    return args
 
-lookup = dict(entries)
-menu_input = "\n".join(label for label, _ in entries)
+# Collect complete hl.bind(...) statements + trailing -- description
+entries = []
+buf = []
+start_line = 0
+in_bind = False
+paren_depth = 0
+
+def process_block(block: str, line_idx: int):
+    m = re.match(r'^\s*hl\.bind\((.*)\)\s*--\s*(.+)$', block, re.DOTALL)
+    if not m:
+        return
+    inner, desc = m.group(1), m.group(2).strip()
+    args = split_top_level_args(inner)
+    if len(args) < 2:
+        return
+    raw_key, action_expr = args[0], args[1]
+    # Skip parameterized workspace loops and mouse-drag bindings that aren't standalone actions
+    if ".. key" in raw_key or "mouse:272" in raw_key:
+        return
+    cat = line_categories.get(line_idx, "General")
+    key_str = format_key(raw_key)
+    entries.append((cat, key_str, desc, action_expr))
+
+for idx, line in enumerate(lines):
+    stripped = line.strip()
+    if not in_bind:
+        if stripped.startswith("hl.bind("):
+            in_bind = True
+            start_line = idx
+            buf = [line]
+            paren_depth = line.count("(") - line.count(")")
+            if paren_depth <= 0:
+                in_bind = False
+                process_block("\n".join(buf), start_line)
+    else:
+        buf.append(line)
+        paren_depth += line.count("(") - line.count(")")
+        if paren_depth <= 0:
+            in_bind = False
+            process_block("\n".join(buf), start_line)
+
+display_lines = []
+action_map = {}
+for cat, key_str, desc, action_expr in entries:
+    row = f"[{cat}]  {key_str:<24}  →  {desc}"
+    display_lines.append(row)
+    action_map[row] = action_expr
 
 proc = subprocess.run(
-    ["wofi", "--dmenu", "-i", "-p", "Keybinds", "--width", "700", "--height", "480"],
-    input=menu_input,
+    ["wofi", "--dmenu", "--insensitive", "--prompt", "Keybinds (Click or Enter to run)", "--width", "820", "--height", "540"],
+    input="\n".join(display_lines),
     text=True,
     capture_output=True,
 )
 
 choice = proc.stdout.strip()
-if choice and choice in lookup and lookup[choice]:
-    print(lookup[choice])
-PY
-)
+if not choice or choice not in action_map:
+    sys.exit(0)
 
-if [ -n "$CMD" ]; then
-  sleep 0.1
-  eval "$CMD" >/dev/null 2>&1 &
-fi
+action = action_map[choice]
+
+# Build Lua prelude for local variables referenced in keybinds.lua
+prelude = "\n".join(f'local {k} = "{v}"' for k, v in env_vars.items())
+
+# Inline function() callbacks execute directly; dispatcher objects pass to hl.dispatch(...)
+if action.startswith("function"):
+    lua_code = f"{prelude}\n({action})()"
+else:
+    lua_code = f"{prelude}\nhl.dispatch({action})"
+
+subprocess.run(["hyprctl", "eval", lua_code], check=False)
+PY
