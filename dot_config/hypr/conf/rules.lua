@@ -1,3 +1,8 @@
+-- ============================================================================
+-- Window Rules (Hyprland 0.57.2 Named Blocks)
+-- ============================================================================
+
+-- Core Rules
 hl.window_rule({
 	name = "suppress-maximize-events",
 	match = { class = ".*" },
@@ -24,6 +29,80 @@ hl.window_rule({
 	float = true,
 })
 
+-- Audio, Network & Password Utilities (Float + Center)
+hl.window_rule({
+	name = "float-pavucontrol",
+	match = { class = "^(org\\.pulseaudio\\.pavucontrol|pavucontrol)$" },
+	float = true,
+	center = true,
+	size = "820 560",
+})
+
+hl.window_rule({
+	name = "float-system-utilities",
+	match = { class = "^(blueman-manager|nm-connection-editor|nwg-look)$" },
+	float = true,
+	center = true,
+	size = "780 520",
+})
+
+hl.window_rule({
+	name = "float-rofi-rbw",
+	match = { class = "^(rofi-rbw)$" },
+	float = true,
+	center = true,
+})
+
+-- File Portals & Modal Dialogs (Float + Center)
+hl.window_rule({
+	name = "float-xdg-portals",
+	match = {
+		class = "^(xdg-desktop-portal-gtk|xdg-desktop-portal-hyprland|org\\.freedesktop\\.impl\\.portal\\.desktop\\.kde)$",
+	},
+	float = true,
+	center = true,
+	size = "900 620",
+})
+
+hl.window_rule({
+	name = "float-file-dialogs",
+	match = {
+		title = "^(Open File|Open Files|Save File|Save As|Select a File|Choose Files|File Upload|Confirm|Authentication Required)$",
+	},
+	float = true,
+	center = true,
+})
+
+hl.window_rule({
+	name = "float-modal-windows",
+	match = { modal = true },
+	float = true,
+	center = true,
+})
+
+-- Picture-in-Picture (Float + Pin + Bottom-Right Corner)
+hl.window_rule({
+	name = "float-pip",
+	match = { title = "^(Picture-in-Picture|Picture in picture)$" },
+	float = true,
+	pin = true,
+	keep_aspect_ratio = true,
+	size = "480 270",
+	move = "monitor_w-w-24 monitor_h-h-24",
+	no_initial_focus = true,
+})
+
+-- Image & Media Viewers (Float + Center)
+hl.window_rule({
+	name = "float-media-viewers",
+	match = { class = "^(imv|mpv)$" },
+	float = true,
+	center = true,
+})
+
+-- ============================================================================
+-- Layer Rules (Preserved)
+-- ============================================================================
 hl.layer_rule({
 	name = "blur-wofi",
 	match = { namespace = "^wofi$" },
