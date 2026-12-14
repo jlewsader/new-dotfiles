@@ -1,4 +1,6 @@
-;; --- Pollers ---
+;; --- Pollers & State ---
+(defvar power_open false)
+
 (defpoll ts_on   :interval "2s" `~/.config/eww/scripts/cc-info tailscale-state`)
 (defpoll ts_sub  :interval "2s" `~/.config/eww/scripts/cc-info tailscale-sub`)
 (defpoll wifi_on :interval "3s" `~/.config/eww/scripts/cc-info wifi-state`)
@@ -26,10 +28,40 @@
 ;; --- Main Control Center Card ---
 (defwidget control-center-layout []
   (box :class "cc-shell" :orientation "v" :space-evenly false :spacing 12
-    ;; Header row with Close button
-    (box :class "cc-header" :orientation "h" :space-evenly true
-      (label :class "cc-heading" :halign "start" :text "Control Center")
-      (button :class "cc-close" :halign "end" :onclick "eww close control-center control-center-closer" "󰅖"))
+    ;; Single Header Row: Title on left, Power + Close on right
+    (box :class "cc-header" :orientation "h" :space-evenly false
+      (label :class "cc-heading" :halign "start" :hexpand true :text "Control Center")
+      (box :class "cc-header-actions" :orientation "h" :space-evenly false :spacing 6
+        (button :class "cc-icon-btn cc-power-btn"
+                :tooltip "Power Options"
+                :onclick {power_open ? "eww update power_open=false" : "eww update power_open=true"}
+                "⏻")
+        (button :class "cc-icon-btn cc-close-btn"
+                :tooltip "Close Control Center"
+                :onclick "eww update power_open=false && eww close control-center control-center-closer"
+                "󰅖")))
+
+    ;; Collapsible Power Options Strip
+    (revealer :transition "slidedown"
+              :reveal power_open
+              :duration "180ms"
+      (box :class "cc-power-drawer" :orientation "h" :space-evenly true :spacing 8
+        (button :class "cc-power-item"
+                :tooltip "Lock Screen"
+                :onclick "eww update power_open=false && eww close control-center control-center-closer && hyprlock &"
+                " Lock")
+        (button :class "cc-power-item"
+                :tooltip "Log Out of Hyprland"
+                :onclick "eww update power_open=false && eww close control-center control-center-closer && hyprctl eval 'hl.dispatch(hl.dsp.exit())'"
+                "󰍃 Logout")
+        (button :class "cc-power-item"
+                :tooltip "Reboot System"
+                :onclick "systemctl reboot"
+                "󰜉 Reboot")
+        (button :class "cc-power-item cc-danger"
+                :tooltip "Shut Down System"
+                :onclick "systemctl poweroff"
+                "⏻ Off")))
 
     ;; 2x2 Connectivity & Focus Grid
     (box :orientation "h" :spacing 10
@@ -84,18 +116,22 @@
         :value bri_val
         :onchange "~/.config/eww/scripts/cc-info bri-set {}"))
 
-;; Bottom Quick Action Row
+    ;; Bottom Quick Action Row
     (box :class "cc-actions" :orientation "h" :spacing 10
       (button :class "cc-action-btn"
+        :tooltip "KDE Connect"
         :onclick "eww close control-center control-center-closer && kdeconnect-app &"
         "")
       (button :class "cc-action-btn"
+        :tooltip "Screenshot"
         :onclick "eww close control-center control-center-closer && (sleep 0.25 && $HOME/.local/bin/rishot) >/dev/null 2>&1 &"
         "󰹑")
       (button :class "cc-action-btn ${is-recording == 'true' ? 'recording' : ''}"
+        :tooltip {is-recording == 'true' ? "Stop Screen Recording" : "Start Screen Recording"}
         :onclick "eww close control-center control-center-closer && (sleep 0.25 && $HOME/.local/bin/screen-record full) >/dev/null 2>&1 &"
         "${is-recording == 'true' ? '' : ''}")
       (button :class "cc-action-btn"
+        :tooltip "Audio Devices"
         :onclick "eww close control-center control-center-closer && pavucontrol &"
         "󰓃"))))
 
@@ -113,7 +149,7 @@
   :focusable false
   (button
     :class "cc-closer"
-    :onclick "eww close control-center control-center-closer"))
+    :onclick "eww update power_open=false && eww close control-center control-center-closer"))
 
 ;; --- Floating Wayland Window ---
 (defwindow control-center
