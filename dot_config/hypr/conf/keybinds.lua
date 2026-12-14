@@ -30,6 +30,7 @@ hl.bind(mainMod .. " + Q", hl.dsp.window.close()) -- Close active window
 hl.bind(mainMod .. " + semicolon", hl.dsp.exec_cmd("~/.local/bin/toggle-layout")) -- Toggle Scrolling / Master layout
 hl.bind(mainMod .. " + M", hl.dsp.layout("swapwithmaster master")) -- Promote active window to Master
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true }) -- Drag / move window with mouse
+hl.bind(secondMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 
 -- ============================================================================
 -- Focus & Window Movement
