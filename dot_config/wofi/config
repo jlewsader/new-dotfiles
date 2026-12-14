@@ -14,3 +14,4 @@ width=440
 height=280
 allow_images=true
 insensitive=true
+single_click=true

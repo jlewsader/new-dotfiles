@@ -42,11 +42,6 @@ hl.bind(secondMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }))
 
 -- Focus & Movement
-hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
-
 hl.bind("ALT + tab", hl.dsp.focus({ last = true }))
 hl.bind("ALT + SHIFT + tab", hl.dsp.exec_cmd("~/.local/bin/wofi-window-switch"))
 
@@ -68,6 +63,10 @@ end) -- Cycle backward workspaces 5–1 (stops at 1)
 
 hl.bind(secondMod .. " + R", hl.dsp.exec_cmd("~/.local/bin/wofi-rename-workspace"))
 
+hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
+hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
+hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
@@ -76,6 +75,10 @@ hl.bind(secondMod .. " + H", hl.dsp.window.move({ direction = "left" }))
 hl.bind(secondMod .. " + L", hl.dsp.window.move({ direction = "right" }))
 hl.bind(secondMod .. " + K", hl.dsp.window.move({ direction = "up" }))
 hl.bind(secondMod .. " + J", hl.dsp.window.move({ direction = "down" }))
+hl.bind(secondMod .. " + left", hl.dsp.window.move({ direction = "left" }))
+hl.bind(secondMod .. " + right", hl.dsp.window.move({ direction = "right" }))
+hl.bind(secondMod .. " + up", hl.dsp.window.move({ direction = "up" }))
+hl.bind(secondMod .. " + down", hl.dsp.window.move({ direction = "down" }))
 
 -- Resize Submap
 hl.bind(mainMod .. " + R", hl.dsp.submap("resize"))
@@ -149,16 +152,8 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 
 hl.bind(mainMod .. " + Backslash", hl.dsp.exec_cmd("~/.local/bin/toggle-layout")) -- Toggle Scrolling / Master layout
 
--- -- Layout toggle (Scrolling <-> Master)
--- local layouts = { "scrolling", "master" }
--- local current_layout_idx = 1
---
--- hl.bind(mainMod .. " + Backslash", function()
--- 	current_layout_idx = (current_layout_idx % #layouts) + 1
--- 	local next_layout = layouts[current_layout_idx]
--- 	hl.config({ general = { layout = next_layout } })
--- 	hl.exec_cmd(string.format('notify-send -t 1500 "Hyprland Layout" "Switched to %s"', next_layout))
--- end) -- Toggle Scrolling / Master layout
-
 -- Promote active window to Master
 hl.bind(secondMod .. " + Return", hl.dsp.layout("swapwithmaster master")) -- Promote active window to master
+
+-- Close wofi on left or right click outside it without blocking normal clicks
+-- hl.bind("mouse:272", hl.dsp.exec_cmd("pgrep -x wofi >/dev/null && pkill -x wofi || true"))
