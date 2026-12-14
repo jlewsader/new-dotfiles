@@ -114,7 +114,7 @@ hl.layer_rule({
 hl.layer_rule({
 	name = "mako-notifications",
 	match = { namespace = "notifications" },
-	animation = "slide top",
+	animation = "slide right",
 	blur = true,
 	ignore_alpha = 0.2,
 })

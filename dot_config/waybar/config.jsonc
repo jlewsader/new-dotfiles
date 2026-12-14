@@ -20,7 +20,8 @@
 
   "modules-right": [
     "custom/recorder",
-    "hyprland/submap"
+    "hyprland/submap",
+    "custom/notifications"
   ],
 
 "hyprland/workspaces": {
@@ -78,6 +79,17 @@
     "signal": 9,
     "interval": 1,
     "on-click": "$HOME/.local/bin/screen-record"
+  },
+
+"custom/notifications": {
+    "format": "{}",
+    "exec": "icon=$(makoctl mode 2>/dev/null | grep -qx 'do-not-disturb' && echo '󰂛' || echo '󰂚'); count=$(makoctl list 2>/dev/null | grep -c '^Notification '; true); echo \"$icon $count\"",
+    "interval": 2,
+    "signal": 8,
+    "tooltip-format": "Notifications: {}\nLeft-click: dismiss all\nMiddle-click: restore last\nRight-click: toggle DND",
+    "on-click": "makoctl dismiss --all && pkill -RTMIN+8 waybar",
+    "on-click-middle": "makoctl restore && pkill -RTMIN+8 waybar",
+    "on-click-right": "makoctl mode -t do-not-disturb && pkill -RTMIN+8 waybar"
   },
 }
 

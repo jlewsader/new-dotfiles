@@ -1,6 +1,6 @@
 # Positioning & Layer
-anchor=top-center
-layer=top
+anchor=top-right
+layer=overlay
 margin=36,12,12,12
 width=380
 height=140
@@ -27,4 +27,8 @@ border-color=#89b4fa
 
 [urgency=high]
 border-color=#f38ba8
+default-timeout=0
+
+[mode=do-not-disturb]
+invisible=1
 default-timeout=0

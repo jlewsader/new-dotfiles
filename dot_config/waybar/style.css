@@ -39,8 +39,10 @@ window.popup decoration {
 }
 
 .modules-right {
-  background: transparent;
-  margin-right: 12px;
+  background-color: #000000;
+  border-radius: 0 0 0 16px;
+  padding: 2px 8px 2px 10px;
+  margin: 0;
 }
 
 #submap {
@@ -138,14 +140,6 @@ window#waybar box:hover > #custom-control-center {
   color: @rosewater;
 }
 
-/* #windowcount.empty { */
-/*   opacity: 0; */
-/*   padding: 0; */
-/*   margin: 0; */
-/*   border: none; */
-/*   min-width: 0; */
-/* } */
-/**/
 #battery.warning:not(.charging) {
   color: @yellow;
 }
@@ -201,4 +195,21 @@ tooltip label {
   margin: 0;
   min-width: 0;
   background: transparent;
+}
+
+#custom-notifications {
+  font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
+  font-size: 13px;
+  font-weight: 500;
+  color: @subtext0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 2px 6px;
+  margin: 0;
+  transition: color 0.2s ease;
+}
+
+#custom-notifications:hover {
+  color: @rosewater;
 }
