@@ -23,6 +23,7 @@
     "custom/recorder",
     "custom/tailscale",
     "bluetooth",
+    "tray",
     "custom/notifications"
   ],
 
@@ -116,6 +117,10 @@
     "on-click": "makoctl dismiss --all && pkill -RTMIN+8 waybar",
     "on-click-middle": "makoctl restore && pkill -RTMIN+8 waybar",
     "on-click-right": "makoctl mode -t do-not-disturb && pkill -RTMIN+8 waybar"
+  },
+"tray": {
+    "icon-size": 15,
+    "spacing": 6
   },
 }
 

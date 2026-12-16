@@ -1,9 +1,6 @@
-mkdir -p ~/.config/udiskie
-cat << 'EOF' > ~/.config/udiskie/config.yml
 program_options:
   udisks_version: 2
   automount: true
   notify: true
   tray: auto
   file_manager: ""
-EOF

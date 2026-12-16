@@ -230,3 +230,17 @@ tooltip label {
   min-width: 0;
   opacity: 0;
 }
+
+#tray {
+  padding: 2px 6px;
+  margin: 0;
+  background: transparent;
+}
+
+#tray > .passive {
+  -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+  -gtk-icon-effect: highlight;
+}
