@@ -15,7 +15,7 @@ local secondMod = "SUPER + SHIFT"
 -- Applications & Launchers
 -- ============================================================================
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal)) -- Open terminal (Kitty)
-hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("~/.local/bin/wofi-keybinds")) -- Open terminal (Kitty)
+hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("~/.local/bin/wofi-keybinds")) -- Open wofi keybinds search
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser)) -- Open web browser (Firefox)
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(fileManager)) -- Open file manager (Yazi)
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(editor)) -- Open editor (Neovim)
