@@ -45,17 +45,6 @@ window.popup decoration {
   margin: 0;
 }
 
-#submap {
-  font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
-  font-size: 12px;
-  font-weight: 700;
-  color: #11111b;
-  background-color: #fab387;
-  border-radius: 999px;
-  padding: 2px 12px;
-  margin-top: 4px;
-}
-
 /* Clock */
 #custom-clock {
   font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
@@ -176,6 +165,19 @@ tooltip label {
   color: @text;
   font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
   font-size: 14px;
+}
+
+#submap {
+  color: @rosewater;
+  font-family: "SF Pro Display", "JetBrainsMono Nerd Font Propo";
+  font-size: 13px;
+  font-weight: 500;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 2px 6px;
+  margin: 0;
+  transition: color 0.2s ease;
 }
 
 #custom-recorder,

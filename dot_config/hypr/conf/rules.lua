@@ -133,3 +133,15 @@ hl.layer_rule({
 	blur = true,
 	ignore_alpha = 0.01,
 })
+
+-- Float & size Thunar dialogs (Custom Actions, Preferences, File Operations, Rename)
+hl.window_rule({
+	name = "thunar-dialogs",
+	match = {
+		class = "^(Thunar|thunar)$",
+		title = "^(Custom Actions|Create Action|Edit Action|File Operation Progress|Rename.*|.*Preferences|Create .*|Attention|Confirm.*)$",
+	},
+	float = true,
+	center = true,
+	size = "680 540",
+})

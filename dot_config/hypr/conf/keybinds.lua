@@ -3,13 +3,14 @@
 -- ============================================================================
 local home = os.getenv("HOME")
 local terminal = "kitty"
-local fileManager = terminal .. " -e yazi"
+local fileManager = "thunar"
 local runner = "wofi --show run"
 local browser = "firefox"
 local editor = terminal .. " -e nvim"
 
 local mainMod = "SUPER"
 local secondMod = "SUPER + SHIFT"
+local subMod = "CTRL + SHIFT + ALT"
 
 -- ============================================================================
 -- Applications & Launchers
@@ -62,7 +63,7 @@ hl.bind(secondMod .. " + J", hl.dsp.window.move({ direction = "down" })) -- Move
 -- ============================================================================
 -- Resize Submap
 -- ============================================================================
-hl.bind(mainMod .. " + R", hl.dsp.submap("resize")) -- Enter window resize mode
+hl.bind(subMod .. " + R", hl.dsp.submap("resize")) -- Enter window resize mode
 hl.define_submap("resize", function()
 	hl.bind("right", hl.dsp.window.resize({ x = 10, y = 0, relative = true }), { repeating = true }) -- Widen window
 	hl.bind("left", hl.dsp.window.resize({ x = -10, y = 0, relative = true }), { repeating = true }) -- Narrow window
