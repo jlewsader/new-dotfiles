@@ -35,8 +35,9 @@ hl.bind(secondMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 -- ============================================================================
 -- Focus & Window Movement
 -- ============================================================================
-hl.bind("ALT + tab", hl.dsp.focus({ last = true })) -- Switch to previously focused window
-hl.bind("ALT + SHIFT + tab", hl.dsp.exec_cmd("~/.local/bin/wofi-window-switch")) -- Open interactive window switcher
+hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("snappy-switcher next --mod super")) -- Window Switcher (Global)
+hl.bind("ALT + Tab", hl.dsp.exec_cmd("snappy-switcher next --workspace --mod alt")) -- Window Switcher (Workspace)
+hl.bind("ALT + SHIFT + tab", hl.dsp.exec_cmd("~/.local/bin/wofi-window-switch")) -- Searchable window switcher
 
 -- Focus direction (Arrows & Vim keys)
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" })) -- Focus window left
@@ -83,13 +84,13 @@ for i = 1, 10 do
 	hl.bind(secondMod .. " + " .. key, hl.dsp.window.move({ workspace = i })) -- Move active window to workspace 1–10
 end
 
-hl.bind(mainMod .. " + tab", function()
-	local ws = hl.get_active_workspace()
-	local current_id = (ws and ws.id) or 1
-	if current_id >= 1 and current_id < 5 then
-		hl.dispatch(hl.dsp.focus({ workspace = current_id + 1 }))
-	end
-end) -- Next workspace (1–5)
+-- hl.bind(mainMod .. " + tab", function()
+-- 	local ws = hl.get_active_workspace()
+-- 	local current_id = (ws and ws.id) or 1
+-- 	if current_id >= 1 and current_id < 5 then
+-- 		hl.dispatch(hl.dsp.focus({ workspace = current_id + 1 }))
+-- 	end
+-- end) -- Next workspace (1–5)
 
 hl.bind(secondMod .. " + tab", function()
 	local ws = hl.get_active_workspace()
