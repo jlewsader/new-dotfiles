@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# keyd config hash: {{ include "dot_config/keyd/default.conf" | sha256sum }}
+SRC="{{ .chezmoi.sourceDir }}/dot_config/keyd/default.conf"
+DEST="/etc/keyd/default.conf"
+
+if [[ -f "$SRC" ]] && command -v keyd >/dev/null 2>&1; then
+  echo "Updating /etc/keyd/default.conf..."
+  sudo install -m 644 "$SRC" "$DEST"
+  sudo keyd reload || true
+fi

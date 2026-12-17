@@ -1,7 +1,31 @@
 -- ============================================================================
--- Window Rules (Hyprland 0.57.2 Named Blocks)
+-- WORKSPACE MONITOR RULES (1-5 -> eDP-1, 6-10 -> HDMI-A-1 with fallback)
 -- ============================================================================
 
+local internal = "eDP-1"
+local external = "HDMI-A-1"
+
+-- Pin workspaces 1–5 to the laptop screen
+for i = 1, 5 do
+	hl.workspace_rule({
+		workspace = tostring(i),
+		monitor = internal,
+		default = (i == 1),
+	})
+end
+
+-- Pin workspaces 6–10 to HDMI-A-1 (falls back to eDP-1 automatically when unplugged)
+for i = 6, 10 do
+	hl.workspace_rule({
+		workspace = tostring(i),
+		monitor = external,
+		default = (i == 6),
+	})
+end
+
+-- ============================================================================
+-- Window Rules (Hyprland 0.57.2 Named Blocks)
+-- ============================================================================
 -- Core Rules
 hl.window_rule({
 	name = "suppress-maximize-events",

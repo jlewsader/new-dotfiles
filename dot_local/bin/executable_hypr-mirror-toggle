@@ -1,21 +1,89 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+INTERNAL="eDP-1"
+INTERNAL_MODE="1920x1080@60.05"
+INTERNAL_SCALE="1.5"
+INTERNAL_LOGICAL_W="1280"
+
+ACTION="${1:-toggle}"
+
 all_monitors=$(hyprctl monitors all -j)
 active_monitors=$(hyprctl monitors -j)
 
-if ! echo "$all_monitors" | jq -e '.[] | select(.name == "HDMI-A-1")' >/dev/null; then
-  notify-send "Display" "HDMI-A-1 is not connected"
-  exit 0
-fi
+# Pick the first connected non-internal monitor (HDMI, DP, USB-C, etc.)
+EXTERNAL=$(echo "$all_monitors" | jq -r --arg int "$INTERNAL" '.[] | select(.name != $int) | .name' | head -n1)
 
-if ! echo "$active_monitors" | jq -e '.[] | select(.name == "HDMI-A-1")' >/dev/null; then
-  hyprctl eval 'hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto", scale = "auto", mirror = "none" })' >/dev/null
+apply_reset() {
+  hyprctl reload >/dev/null
+  sleep 0.1
   makoctl mode -r do-not-disturb >/dev/null 2>&1 || true
-  notify-send "Display" "Extended mode — Do Not Disturb off"
-else
-  hyprctl eval 'hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto", scale = "auto", mirror = "eDP-1" })' >/dev/null
-  hyprctl dispatch workspace 9 >/dev/null 2>&1 || true
+  notify-send "Display" "Reset to default config • DND off"
+}
+
+apply_extend() {
+  if [[ -z "$EXTERNAL" ]]; then
+    apply_reset
+    return
+  fi
+
+  hyprctl eval "hl.monitor({ output = \"$INTERNAL\", mode = \"$INTERNAL_MODE\", position = \"0x0\", scale = $INTERNAL_SCALE, disabled = false, mirror = \"\" }) hl.monitor({ output = \"$EXTERNAL\", mode = \"preferred\", position = \"${INTERNAL_LOGICAL_W}x0\", scale = \"auto\", disabled = false, mirror = \"\" })" >/dev/null
+  makoctl mode -r do-not-disturb >/dev/null 2>&1 || true
+  notify-send "Display" "Extended to $EXTERNAL • DND off"
+}
+
+apply_mirror() {
+  if [[ -z "$EXTERNAL" ]]; then
+    notify-send "Display" "No external monitor detected"
+    return
+  fi
+
+  hyprctl eval "hl.monitor({ output = \"$INTERNAL\", mode = \"$INTERNAL_MODE\", position = \"0x0\", scale = $INTERNAL_SCALE, disabled = false, mirror = \"\" }) hl.monitor({ output = \"$EXTERNAL\", mode = \"preferred\", position = \"auto\", scale = 1, disabled = false, mirror = \"$INTERNAL\" })" >/dev/null
   makoctl mode -a do-not-disturb >/dev/null 2>&1 || true
-  notify-send -u low "Presentation Mode" "Mirroring eDP-1 • DND enabled"
-fi
+}
+
+apply_laptop_only() {
+  hyprctl eval "hl.monitor({ output = \"$INTERNAL\", mode = \"$INTERNAL_MODE\", position = \"0x0\", scale = $INTERNAL_SCALE, disabled = false, mirror = \"\" })" >/dev/null
+  if [[ -n "$EXTERNAL" ]]; then
+    hyprctl eval "hl.monitor({ output = \"$EXTERNAL\", disabled = true })" >/dev/null
+  fi
+  makoctl mode -r do-not-disturb >/dev/null 2>&1 || true
+  notify-send "Display" "Laptop only ($INTERNAL)"
+}
+
+apply_external_only() {
+  if [[ -z "$EXTERNAL" ]]; then
+    notify-send "Display" "No external monitor detected"
+    return
+  fi
+
+  hyprctl eval "hl.monitor({ output = \"$INTERNAL\", disabled = true }) hl.monitor({ output = \"$EXTERNAL\", mode = \"preferred\", position = \"0x0\", scale = \"auto\", disabled = false, mirror = \"\" })" >/dev/null
+  notify-send "Display" "External only ($EXTERNAL)"
+}
+
+case "$ACTION" in
+toggle)
+  if [[ -z "$EXTERNAL" ]]; then
+    notify-send "Display" "No external monitor connected"
+    exit 0
+  fi
+
+  is_mirroring=$(echo "$active_monitors" | jq -r --arg ext "$EXTERNAL" --arg int "$INTERNAL" \
+    '.[] | select(.name == $ext and .mirrorOf == $int) | .name')
+
+  if [[ -n "$is_mirroring" ]]; then
+    apply_extend
+  else
+    apply_mirror
+  fi
+  ;;
+extend) apply_extend ;;
+mirror) apply_mirror ;;
+laptop) apply_laptop_only ;;
+external) apply_external_only ;;
+reset) apply_reset ;;
+*)
+  notify-send -u critical "Display Script" "Unknown action: $ACTION"
+  exit 1
+  ;;
+esac

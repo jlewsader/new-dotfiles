@@ -31,9 +31,8 @@
     "format": "{name}",
     "on-click": "activate",
     "sort-by-number": true,
-    "persistent-workspaces": {
-      "*": [1, 2, 3, 4, 5]
-    },
+    "all-outputs": false,
+    "active-only": false,
     "tooltip": false
   },
 
@@ -45,7 +44,7 @@
   },
 
   "hyprland/submap": {
-    "format": "󰩨  Resize Mode",
+    "format": " {}",
     "tooltip": false
   },
 

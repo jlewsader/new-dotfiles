@@ -9,10 +9,10 @@ sort=-time
 
 # iOS / Catppuccin Mocha Styling
 font=SF Pro Text 12
-background-color=#11111be6
+background-color=#11111b
 text-color=#cdd6f4
-border-color=#89b4fa
-border-size=0
+border-color=#f5e0dc
+border-size=1
 border-radius=16
 padding=12,14
 icons=1
@@ -23,7 +23,7 @@ default-timeout=5000
 border-color=#6c7086
 
 [urgency=normal]
-border-color=#89b4fa
+border-color=#f5e0dc
 
 [urgency=high]
 border-color=#f38ba8
@@ -31,4 +31,16 @@ default-timeout=0
 
 [mode=do-not-disturb]
 invisible=1
+default-timeout=0
+
+[app-name=submap-help]
+anchor=top-right
+width=340
+height=550
+padding=14
+border-size=1
+border-radius=14
+border-color=#f5e0dc
+background-color=#11111b
+text-color=#cdd6f4
 default-timeout=0

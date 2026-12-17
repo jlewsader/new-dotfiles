@@ -1,0 +1,91 @@
+#!/bin/sh
+
+AC_CONFIG="$HOME/.config/hypr/hypridle-ac.conf"
+BATTERY_CONFIG="$HOME/.config/hypr/hypridle-batt.conf"
+
+HYPRIDLE_PID=""
+
+get_power_state() {
+  if gdbus call \
+    --system \
+    --dest org.freedesktop.UPower \
+    --object-path /org/freedesktop/UPower \
+    --method org.freedesktop.DBus.Properties.Get \
+    org.freedesktop.UPower \
+    OnBattery 2>/dev/null | grep -q "true"; then
+    echo "battery"
+  else
+    echo "ac"
+  fi
+}
+
+start_hypridle() {
+  local state="$1"
+
+  if [ "$state" = "battery" ]; then
+    hypridle -c "$BATTERY_CONFIG" &
+  else
+    hypridle -c "$AC_CONFIG" &
+  fi
+
+  HYPRIDLE_PID=$!
+}
+
+stop_hypridle() {
+  if [ -n "$HYPRIDLE_PID" ] && kill -0 "$HYPRIDLE_PID" 2>/dev/null; then
+    kill "$HYPRIDLE_PID"
+    wait "$HYPRIDLE_PID" 2>/dev/null
+  fi
+
+  HYPRIDLE_PID=""
+}
+
+cleanup() {
+  stop_hypridle
+  exit 0
+}
+
+trap cleanup TERM INT EXIT
+
+# Determine the initial state.
+CURRENT_STATE=$(get_power_state)
+
+if [ "$CURRENT_STATE" = "battery" ]; then
+  logger -t hypridle-power "Starting battery profile"
+else
+  logger -t hypridle-power "Starting AC profile"
+fi
+
+start_hypridle "$CURRENT_STATE"
+
+# Watch UPower for changes.
+#
+# We specifically care about the OnBattery property. Other UPower
+# events (battery percentage, etc.) are ignored.
+dbus-monitor --system \
+  "type='signal',sender='org.freedesktop.UPower',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path='/org/freedesktop/UPower'" |
+  while IFS= read -r line; do
+
+    case "$line" in
+    *OnBattery*)
+      NEW_STATE=$(get_power_state)
+
+      if [ "$NEW_STATE" != "$CURRENT_STATE" ]; then
+
+        logger -t hypridle-power \
+          "Power changed: $CURRENT_STATE -> $NEW_STATE"
+
+        # Make sure anything left dimmed/off by the old
+        # profile gets restored when changing profiles.
+        brightnessctl -r 2>/dev/null || true
+        hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' 2>/dev/null || true
+
+        stop_hypridle
+
+        CURRENT_STATE="$NEW_STATE"
+
+        start_hypridle "$CURRENT_STATE"
+      fi
+      ;;
+    esac
+  done
