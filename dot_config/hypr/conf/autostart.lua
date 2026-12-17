@@ -7,6 +7,8 @@ hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 -- Autostart Processes
 hl.on("hyprland.start", function()
 	hl.exec_cmd("waybar")
+	hl.exec_cmd("nwg-drawer -r -c 6 -is 64 -spacing 20 -ovl")
+  hl.exec_cmd('nwg-dock-hyprland -d -hd 0 -i 42 -p bottom -a center -s style.css -c "nwg-drawer"')
 	hl.exec_cmd("swayosd-server")
 	hl.exec_cmd("eww daemon")
 	hl.exec_cmd("snappy-switcher --daemon")
