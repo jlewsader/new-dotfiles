@@ -175,17 +175,16 @@ end)
 -- ============================================================================
 -- Utilities, Clipboard & Screenshots
 -- ============================================================================
--- hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("rofi-rbw")) -- Open Bitwarden password picker
 hl.bind(secondMod .. " + B", hl.dsp.exec_cmd("rofi-rbw")) -- Open Bitwarden password picker
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("cliphist list | wofi --dmenu | cliphist decode | wl-copy")) -- Open clipboard history
 hl.bind("Print", hl.dsp.exec_cmd(home .. "/.local/bin/rishot")) -- Take screenshot (Rishot)
 hl.bind(secondMod .. " + O", hl.dsp.exec_cmd('grim -g "$(slurp)" - | tesseract - - | wl-copy')) -- OCR screen region to clipboard
 hl.bind(mainMod .. " + Delete", hl.dsp.exec_cmd("makoctl dismiss")) -- Dismiss latest notification
 hl.bind(secondMod .. " + Delete", hl.dsp.exec_cmd("makoctl dismiss --all")) -- Dismiss all notifications
--- hl.bind(secondMod .. " + M", hl.dsp.exec_cmd("~/.local/bin/hypr-mirror-toggle")) -- Toggle monitor mirror mode
 
+-- --------------------------------------------
 -- POWER / SESSION SUBKEY MENU (SUPER + Escape)
--- Second argument "reset" auto-exits the submap after any action runs.
+-- --------------------------------------------
 hl.bind(
 	mainMod .. " + Escape",
 	enter_submap(
@@ -201,7 +200,10 @@ hl.define_submap("Power", "reset", function()
 	hl.bind("s", run_and_dismiss("systemctl suspend"))
 	hl.bind("r", run_and_dismiss("systemctl reboot"))
 	hl.bind("p", run_and_dismiss("systemctl poweroff"))
-	hl.bind("e", run_and_dismiss("hyprctl dispatch exit"))
+	hl.bind(
+		"e",
+		run_and_dismiss("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
+	)
 
 	hl.bind("Escape", exit_submap())
 	hl.bind("catchall", exit_submap())

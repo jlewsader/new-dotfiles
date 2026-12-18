@@ -20,9 +20,11 @@ hl.config({
 	},
 })
 
-hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })
+hl.gesture({ fingers = 3, direction = "up", action = "special" })
 hl.gesture({ fingers = 2, direction = "pinchin", action = "fullscreen" })
 hl.gesture({ fingers = 2, direction = "pinchout", action = "fullscreen" })
+hl.gesture({ fingers = 4, direction = "down", action = "close" })
 
 hl.device({
 	name = "epic-mouse-v1",
