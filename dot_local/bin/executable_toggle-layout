@@ -5,9 +5,34 @@ cur=$(hyprctl getoption general:layout -j | jq -r '.str')
 
 if [ "$cur" = "master" ]; then
   next="scrolling"
+  hyprctl eval 'hl.config({
+    general = {
+      layout = "scrolling",
+      gaps_in = 0,
+      gaps_out = 0,
+      border_size = 0
+    },
+    decoration = {
+      rounding = 0
+    },
+    scrolling = {
+      column_width = 1.0,
+      fullscreen_on_one_column = true
+    }
+  })' >/dev/null
 else
   next="master"
+  hyprctl eval 'hl.config({
+    general = {
+      layout = "master",
+      gaps_in = 5,
+      gaps_out = 10,
+      border_size = 2
+    },
+    decoration = {
+      rounding = 10
+    }
+  })' >/dev/null
 fi
 
-hyprctl eval "hl.config({ general = { layout = \"$next\" } })" >/dev/null
-notify-send -t 1500 "Hyprland Layout" "Switched to $next"
+notify-send -t 1500 "Hyprland Layout" "Switched to $next"otify-send -t 1500 "Hyprland Layout" "Switched to $next"
