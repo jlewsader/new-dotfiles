@@ -37,8 +37,8 @@
   },
 
   "hyprland/windowcount": {
-    "format": "󱂬 {}",
-    "format-empty": "󱂬 0",
+    "format": " {}",
+    "format-empty": " 0",
     "on-click": "~/.local/bin/wofi-window-switch",
     "on-click-right": "~/.local/bin/toggle-layout"
   },
@@ -118,7 +118,7 @@
     "on-click-right": "makoctl mode -t do-not-disturb && pkill -RTMIN+8 waybar"
   },
 "tray": {
-    "icon-size": 15,
+    "icon-size": 14,
     "spacing": 6
   },
 }
