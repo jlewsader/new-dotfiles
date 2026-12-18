@@ -252,6 +252,8 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true }) -- Play / pause media
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true }) -- Previous media track
 
+hl.bind("switch:Lid Switch", hl.dsp.exec_cmd("~/.config/hypr/scripts/lid-close.sh"))
+
 -- ============================================================================
 -- DISPLAY / MONITOR SUBMAP (SUPER + P / Laptop Project Key)
 -- ============================================================================
