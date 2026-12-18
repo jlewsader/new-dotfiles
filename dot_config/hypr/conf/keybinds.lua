@@ -55,6 +55,8 @@ hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(home .. "/.local/bin/wofi-spotlig
 hl.bind("XF86Search", hl.dsp.exec_cmd("nwg-drawer")) -- Open app drawer
 hl.bind(secondMod .. " + Space", hl.dsp.exec_cmd(runner)) -- Open command runner
 
+-- Toggle scratchpad with SUPER + ` (grave/tilde) — Right Alt + ` with keyd
+hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("scratchpad")) -- Toggle scratchpad (magic workspace)
 -- ============================================================================
 -- Window Management & Layout
 -- ============================================================================
@@ -149,7 +151,7 @@ hl.define_submap("Workspaces", function()
 	-- R to rename workspace
 	hl.bind("R", hl.dsp.exec_cmd("~/.local/bin/wofi-rename-workspace")) -- Rename active workspace
 
-	-- S to show scrathpad workspace and SHIFT + S to move active window to scratchpad
+	-- S to show scratchpad workspace and SHIFT + S to move active window to scratchpad
 	hl.bind("S", hl.dsp.workspace.toggle_special("magic")) -- Toggle scratchpad (magic workspace)
 	hl.bind("SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" })) -- Send active window to scratchpad
 
@@ -254,8 +256,6 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true }) -- Play / pause media
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true }) -- Previous media track
 
-hl.bind("switch:Lid Switch", hl.dsp.exec_cmd("~/.config/hypr/scripts/lid-close.sh"))
-
 -- ============================================================================
 -- DISPLAY / MONITOR SUBMAP (SUPER + P / Laptop Project Key)
 -- ============================================================================
@@ -292,3 +292,12 @@ hl.define_submap("Display", "reset", function()
 	hl.bind("Escape", exit_submap())
 	hl.bind("catchall", exit_submap())
 end)
+
+-- Lid Switch function depending on monitors
+local lid_script = os.getenv("HOME") .. "/.config/hypr/scripts/lid-close.sh"
+hl.bind("switch:on:Lid Switch", function()
+	hl.dispatch(hl.dsp.exec_cmd(lid_script .. " close"))
+end, { locked = true, description = "Handle lid close (docked vs suspend)" })
+hl.bind("switch:off:Lid Switch", function()
+	hl.dispatch(hl.dsp.exec_cmd(lid_script .. " open"))
+end, { locked = true, description = "Re-enable eDP-1 on lid open" })

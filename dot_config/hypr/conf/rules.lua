@@ -175,3 +175,12 @@ hl.window_rule({
 	center = true,
 	size = "680 540",
 })
+
+hl.window_rule({
+	name = "scratchpad-kitty",
+	match = { class = "kitty-scratchpad" },
+	float = true,
+	size = { "75%", "70%" },
+	center = true,
+	workspace = "special:scratchpad silent",
+})

@@ -12,7 +12,7 @@ hl.monitor({
 	scale = "auto",
 })
 
-hl.bind("switch:Lid Switch", hl.dsp.exec_cmd("hyprlock"), { locked = true })
+-- hl.bind("switch:Lid Switch", hl.dsp.exec_cmd("hyprlock"), { locked = true })
 -- hl.bind("switch:on:Lid Switch", function()
 -- 	hl.monitor({ output = "eDP-1", disabled = true })
 -- end, { locked = true })
