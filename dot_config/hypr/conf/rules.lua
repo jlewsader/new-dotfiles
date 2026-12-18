@@ -158,6 +158,12 @@ hl.layer_rule({
 	ignore_alpha = 0.01,
 })
 
+hl.layer_rule({
+	match = { namespace = "nwg-dock" },
+	blur = true,
+	ignore_alpha = 0.2,
+})
+
 -- Float & size Thunar dialogs (Custom Actions, Preferences, File Operations, Rename)
 hl.window_rule({
 	name = "thunar-dialogs",

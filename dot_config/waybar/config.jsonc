@@ -8,8 +8,8 @@
   "margin-right": 0,
 
   "modules-left": [
-    "hyprland/workspaces",
-    "hyprland/windowcount"
+    "hyprland/windowcount",
+    "hyprland/workspaces"
   ],
 
   "modules-center": [
