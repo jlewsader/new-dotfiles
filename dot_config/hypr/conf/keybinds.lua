@@ -189,16 +189,11 @@ hl.bind(secondMod .. " + Delete", hl.dsp.exec_cmd("makoctl dismiss --all")) -- D
 -- --------------------------------------------
 hl.bind(
 	mainMod .. " + Escape",
-	enter_submap(
-		"Power",
-		"Power Menu",
-		"l: Lock  |  s: Suspend\nr: Reboot  |  p: Power Off\ne: Exit Hyprland  |  Esc: Cancel"
-	),
+	enter_submap("Power", "Power Menu", "s: Suspend\nr: Reboot\np: Power Off\ne: Exit Hyprland\nEsc: Cancel"),
 	{ description = "Power/session menu" }
 )
 
 hl.define_submap("Power", "reset", function()
-	hl.bind("l", run_and_dismiss("hyprlock"))
 	hl.bind("s", run_and_dismiss("systemctl suspend"))
 	hl.bind("r", run_and_dismiss("systemctl reboot"))
 	hl.bind("p", run_and_dismiss("systemctl poweroff"))
@@ -210,7 +205,9 @@ hl.define_submap("Power", "reset", function()
 	hl.bind("Escape", exit_submap())
 	hl.bind("catchall", exit_submap())
 end)
+
 hl.bind("XF86PowerOff", hl.dsp.exec_cmd("systemctl suspend")) -- Suspend system (Power button)
+hl.bind("Ctrl + Alt + Delete", hl.dsp.exec_cmd("hyprlock")) -- CTRL+ALT+DEL Lockscreen
 
 -- ============================================================================
 -- Multimedia & Hardware Keys
